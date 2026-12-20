@@ -1,6 +1,10 @@
 export type Lang = 'no' | 'en';
 
-export const routes = {
+/** Nettstedets grunnsti (f.eks. '/japansk-hage' på GitHub Pages, '' på eget domene). */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+export const url = (path: string) => BASE + path;
+
+const rawRoutes = {
   home: { no: '/', en: '/en/' },
   garden: { no: '/hagen/', en: '/en/the-garden/' },
   story: { no: '/var-historie/', en: '/en/our-story/' },
@@ -11,7 +15,10 @@ export const routes = {
   privacy: { no: '/personvern/', en: '/en/privacy/' },
 } as const;
 
-export type RouteKey = keyof typeof routes;
+export type RouteKey = keyof typeof rawRoutes;
+export const routes = Object.fromEntries(
+  Object.entries(rawRoutes).map(([k, v]) => [k, { no: url(v.no), en: url(v.en) }]),
+) as Record<RouteKey, { no: string; en: string }>;
 
 export const ui = {
   no: {
@@ -43,6 +50,13 @@ export const ui = {
 } as const;
 
 export const CONTACT_EMAIL = 'lisbeth@ikebana.no';
+
+/**
+ * Hvor bestillingsskjemaet sendes. På GitHub Pages: en Formspree-adresse
+ * (https://formspree.io/f/xxxxxxx), satt som repository-variabelen PUBLIC_BOOKING_ENDPOINT.
+ * Skjema-ID-en er ikke hemmelig. Tom = skjemaet viser e-postadressen i stedet.
+ */
+export const BOOKING_ENDPOINT: string = import.meta.env.PUBLIC_BOOKING_ENDPOINT || '';
 
 /** Fakta fra brosjyren "Hagevandring". Endres her, så oppdateres alle sider. */
 export const facts = {

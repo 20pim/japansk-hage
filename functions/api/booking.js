@@ -72,7 +72,7 @@ export async function onRequestPost({ request, env }) {
 
   // 1) Spamfeller: skjult felt og for rask utfylling. Svar "ok" så robotene ikke lærer noe.
   const started = Number(form.get('started'));
-  if (clip(form.get('website'), 200) !== '' || (started && Date.now() - started < MIN_FILL_MS)) {
+  if (clip(form.get('website') || form.get('_gotcha'), 200) !== '' || (started && Date.now() - started < MIN_FILL_MS)) {
     return reply(request, lang, true);
   }
 

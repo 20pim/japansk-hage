@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Maple from '../components/Maple.astro';
-import { formatDate, postHref, posts, type Post } from '../lib/blog';
+import { formatDate, postHref, postHtml, posts, type Post } from '../lib/blog';
 import { routes } from '../i18n';
 interface Props { post: Post; }
 const { post } = Astro.props;
@@ -16,7 +16,7 @@ const older = i < posts.length - 1 ? posts[i + 1] : null;
       <h1 class="h1">{post.title}</h1>
       <time datetime={post.published} class="muted">{formatDate(post.published, 'no')}</time>
     </header>
-    <div class="wrap-narrow post-body" set:html={post.html} />
+    <div class="wrap-narrow post-body" set:html={postHtml(post)} />
     <footer class="wrap-narrow post-foot">
       <Maple class="post-maple" />
       <nav class="pager" aria-label="Flere innlegg">

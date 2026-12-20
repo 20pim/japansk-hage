@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Lantern from '../components/Lantern.astro';
-import { routes, ui, CONTACT_EMAIL, type Lang, type RouteKey } from '../i18n';
+import { routes, ui, url, CONTACT_EMAIL, type Lang, type RouteKey } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -40,7 +40,7 @@ const isActive = (k: RouteKey) => current === routes[k][lang] || (k === 'blog' &
   <meta property="og:locale" content={lang === 'no' ? 'nb_NO' : 'en_GB'} />
   {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
   <meta name="theme-color" content="#F5F1E8" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
   <script is:inline>document.documentElement.classList.add('js');</script>
   <slot name="head" />
 </head>

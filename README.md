@@ -4,30 +4,26 @@ The website for the private Japanese garden at Nesodden, in Norwegian (default) 
 
 - **Pages:** Home, The Garden, Our Story, Plan Your Visit, Book a Visit, Ikebana blog, Privacy. Norwegian at `/`, English under `/en/`.
 - **Built with** [Astro](https://astro.build) as a static site. Photos are optimised at build time.
-- **Booking form** posts to a small server function (`functions/api/booking.js`) that validates everything on the server, blocks spam (Cloudflare Turnstile, a hidden honeypot field and a minimum fill-in time) and emails the request to `lisbeth@ikebana.no` through [Resend](https://resend.com). No keys are in the website code.
-- **Blog** is recreated from the public feed of www.ikebana.no, so no Blogger login is needed. A GitHub Action (`.github/workflows/import-blog.yml`) fetches all posts every night and saves them in `src/data/posts.json`. Post images are still loaded from Blogger's image servers.
+- **Booking form** is sent to [Formspree](https://formspree.io), a form service that emails each request to `lisbeth@ikebana.no`, filters spam and validates on its server. The form also has a hidden honeypot field and a minimum fill-in time. No private keys are in the website code; the Formspree form address is public by design.
+- **Blog** is recreated from the public Blogger feed of www.ikebana.no, so no Blogger login is needed. A GitHub Action (`.github/workflows/import-blog.yml`) fetches all posts every night and saves them in `src/data/posts.json`. Post images are still loaded from Blogger's image servers.
 
-## Hosting on Cloudflare Pages (free)
+## Hosting on GitHub Pages
 
-1. Create a free account at [dash.cloudflare.com](https://dash.cloudflare.com).
-2. **Workers & Pages → Create → Pages → Connect to Git**, pick `20pim/japansk-hage`.
-3. Build settings: framework preset **Astro**, build command `npm run build`, output directory `dist`.
-4. Under **Settings → Environment variables**, add:
+The site is published by `.github/workflows/deploy.yml` on every push to `main` and after each nightly blog import, at **https://20pim.github.io/japansk-hage/**.
 
-   | Name | Value |
-   | --- | --- |
-   | `RESEND_API_KEY` | API key from resend.com (mark as secret) |
-   | `BOOKING_FROM` | e.g. `Den japanske hagen <booking@ikebana.no>`. The domain must be verified in Resend. |
-   | `BOOKING_TO` | `lisbeth@ikebana.no` (default if left out) |
-   | `TURNSTILE_SECRET_KEY` | secret key from Cloudflare Turnstile (mark as secret) |
-   | `PUBLIC_TURNSTILE_SITE_KEY` | site key from Cloudflare Turnstile (used when the site is built) |
-   | `SITE_URL` | the final address, e.g. `https://www.example.no` |
+One-time setup (repository owner):
 
-5. Deploy. Every push to `main` (including the nightly blog update) deploys again.
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+2. Create a free form at [formspree.io](https://formspree.io) with `lisbeth@ikebana.no` as the recipient (Formspree sends a confirmation email to that address). Copy the form address, e.g. `https://formspree.io/f/abcdwxyz`.
+3. **Settings → Secrets and variables → Actions → Variables → New repository variable:** `PUBLIC_BOOKING_ENDPOINT` = the Formspree address. Then run **Actions → Publiser på GitHub Pages → Run workflow**.
 
-**Turnstile:** Cloudflare dashboard → Turnstile → Add site, with the site's domain. Until both Turnstile keys are set, the form still works and relies on the honeypot and timing checks.
+Until step 3 is done, the booking page shows the email address instead of the form.
 
-**Resend:** create an account, add and verify the sending domain (it asks for a few DNS records), then create an API key with "sending access".
+**Own domain later:** add it under Settings → Pages → Custom domain, then set the repository variables `SITE_URL` (e.g. `https://www.example.no`) and `BASE_PATH` = `/`.
+
+### Alternative: Cloudflare Pages
+
+`functions/api/booking.js` is a ready server function for Cloudflare Pages (Resend email + Turnstile + server-side validation) if you later want the form handled on your own backend. Set `PUBLIC_BOOKING_ENDPOINT=/api/booking`, `BASE_PATH=/`, and the variables `RESEND_API_KEY`, `BOOKING_FROM`, `BOOKING_TO`, `TURNSTILE_SECRET_KEY` in Cloudflare.
 
 ## Editing content
 
@@ -42,7 +38,5 @@ The website for the private Japanese garden at Nesodden, in Norwegian (default) 
 npm install
 npm run dev            # http://localhost:4321
 npm run import:blog    # fetch the latest blog posts
-npm run build && npx wrangler pages dev dist   # test the site together with the booking function
+npm run build          # output in dist/
 ```
-
-For the booking function locally, put the variables in a `.dev.vars` file (see `.dev.vars.example`). It is ignored by git.

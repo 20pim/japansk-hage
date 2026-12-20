@@ -2,11 +2,10 @@
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import Maple from '../components/Maple.astro';
-import { routes, facts, CONTACT_EMAIL, type Lang } from '../i18n';
+import { routes, facts, CONTACT_EMAIL, BOOKING_ENDPOINT, type Lang } from '../i18n';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
-const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 const today = new Date().toISOString().slice(0, 10);
 
 const c = {
@@ -28,6 +27,7 @@ const c = {
     error: 'Noe gikk galt, og forespørselen ble ikke sendt. Prøv igjen, eller send en e-post til',
     season: `Vi tar imot besøk ${facts.season.no}.`,
     hp: 'Ikke fyll ut dette feltet',
+    fallback: 'Send en e-post med ønsket dato, antall personer og hva dere ønsker, så tar vi kontakt:',
   },
   en: {
     title: 'Book a Visit',
@@ -47,20 +47,22 @@ const c = {
     error: 'Something went wrong and the request was not sent. Please try again, or email',
     season: `We welcome visitors ${facts.season.en}.`,
     hp: 'Leave this field empty',
+    fallback: 'Send us an email with your preferred date, number of people and what you would like, and we will be in touch:',
   },
 }[lang];
 ---
 <Base lang={lang} title={c.title} description={c.description} route="book">
-  {siteKey && <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
   <PageIntro eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
 
   <section class="wrap form-wrap">
-    <form class="booking-form booking-card" method="post" action="/api/booking" novalidate data-thanks={routes.thanks[lang]} data-sending={c.sending}>
+    {BOOKING_ENDPOINT ? (
+    <form class="booking-form booking-card" method="post" action={BOOKING_ENDPOINT} novalidate data-thanks={routes.thanks[lang]} data-sending={c.sending}>
       <div class="booking-maple" aria-hidden="true"><Maple /></div>
-      <input type="hidden" name="lang" value={lang} />
-      <input type="hidden" name="started" value="" />
+      <input type="hidden" name="_subject" value={lang === 'en' ? 'Forespørsel om besøk (engelsk)' : 'Forespørsel om besøk'} />
+      <input type="hidden" name="_next" value={new URL(routes.thanks[lang], Astro.site).toString()} />
+      <input type="hidden" name="språk" value={lang === 'en' ? 'engelsk' : 'norsk'} />
       <div class="hp" aria-hidden="true">
-        <label>{c.hp}<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+        <label>{c.hp}<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
       </div>
 
       <div class="field"><label for="f-name">{c.name}</label><input id="f-name" name="name" required maxlength="120" autocomplete="name" /></div>
@@ -79,14 +81,15 @@ const c = {
 
       <label class="check wide"><input type="checkbox" name="consent" value="yes" required /> <span>{c.consent} <a class="link-inline" href={routes.privacy[lang]}>{c.privacy}</a></span></label>
 
-      {siteKey && <div class="wide cf-turnstile" data-sitekey={siteKey} data-language={lang === 'no' ? 'nb' : 'en'}></div>}
-
       <div class="wide submit-row">
         <button class="btn btn-maple" type="submit">{c.submit}</button>
         <p class="small muted">{c.season}</p>
       </div>
       <p class="wide form-error" role="alert" hidden>{c.error} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
     </form>
+    ) : (
+      <div class="booking-card fallback"><p class="lead">{c.fallback} <a class="link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(c.title)}`}>{CONTACT_EMAIL}</a></p></div>
+    )}
   </section>
 </Base>
 
@@ -109,6 +112,7 @@ const c = {
   .submit-row { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; }
   .submit-row p { margin: 0; }
   .form-error { color: var(--maple-dark); margin: 0; }
+  .fallback { display: block; max-width: 920px; }
   .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   @media (max-width: 640px) { .booking-form { grid-template-columns: 1fr; } }
 </style>
@@ -116,25 +120,26 @@ const c = {
 <script>
   const form = document.querySelector<HTMLFormElement>('.booking-form');
   if (form) {
-    const started = form.querySelector<HTMLInputElement>('input[name="started"]');
-    if (started) started.value = String(Date.now());
+    const started = Date.now();
     const err = form.querySelector<HTMLElement>('.form-error')!;
     const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       err.hidden = true;
       if (!form.checkValidity()) { form.reportValidity(); return; }
+      // Utfylt på under tre sekunder, eller skjult felt fylt ut: nesten alltid en robot.
+      const hp = form.querySelector<HTMLInputElement>('input[name="_gotcha"]');
+      if (Date.now() - started < 3000 || (hp && hp.value)) { location.href = form.dataset.thanks!; return; }
       const label = btn.textContent;
       btn.disabled = true;
       btn.textContent = form.dataset.sending || '…';
       try {
         const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
         const data = await res.json().catch(() => ({}));
-        if (res.ok && data.ok) { location.href = form.dataset.thanks!; return; }
+        if (res.ok && (data.ok || data.next)) { location.href = form.dataset.thanks!; return; }
         throw new Error(data.error || 'failed');
       } catch {
         err.hidden = false;
-        (window as any).turnstile?.reset?.();
       } finally {
         btn.disabled = false;
         btn.textContent = label;
