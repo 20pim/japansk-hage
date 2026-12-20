@@ -6,13 +6,14 @@
  *   npm run import:blog
  *
  * Miljøvariabler:
- *   BLOG_URL   – bloggens adresse (standard: https://www.ikebana.no)
+ *   FEED_URL   – feedens adresse (standard: Blogger-feeden til ikebana.no via blogger.com,
+ *                siden www.ikebana.no ikke svarer på https)
  *   FEED_FILE  – les feeden fra en lokal JSON-fil i stedet for nettet (til testing)
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import sanitizeHtml from 'sanitize-html';
 
-const BLOG_URL = (process.env.BLOG_URL || 'https://www.ikebana.no').replace(/\/$/, '');
+const FEED_URL = process.env.FEED_URL || 'https://www.blogger.com/feeds/3557629520364418627/posts/default';
 const OUT = new URL('../src/data/posts.json', import.meta.url);
 const PAGE = 150;
 
@@ -24,7 +25,7 @@ async function fetchAll() {
   const all = [];
   let start = 1;
   for (;;) {
-    const url = `${BLOG_URL}/feeds/posts/default?alt=json&max-results=${PAGE}&start-index=${start}`;
+    const url = `${FEED_URL}?alt=json&max-results=${PAGE}&start-index=${start}`;
     const res = await fetch(url, { headers: { 'User-Agent': 'japansk-hage-importer' } });
     if (!res.ok) throw new Error(`Feed svarte ${res.status} for ${url}`);
     const data = await res.json();
