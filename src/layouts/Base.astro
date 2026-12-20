@@ -50,7 +50,15 @@ const isActive = (k: RouteKey) => current === routes[k][lang] || (k === 'blog' &
     <a href={routes.home[lang]} class="brand">{t.siteName} <i>{t.siteSuffix}</i></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="hovedmeny"><span class="bars" aria-hidden="true"></span>{t.menu}</button>
       <nav id="hovedmeny" class="main-nav" aria-label={t.menu}>
-        {navItems.map((k) => <a href={routes[k][lang]} aria-current={isActive(k) ? 'page' : undefined}>{t.nav[k]}</a>)}
+        {navItems.map((k) => k === 'ikebana' ? (
+          <div class="has-sub">
+            <a href={routes[k][lang]} aria-current={isActive(k) ? 'page' : undefined}>{t.nav[k]}</a>
+            <button type="button" class="sub-toggle" aria-expanded="false" aria-label={t.nav[k]}><span aria-hidden="true">▾</span></button>
+            <div class="sub">
+              {t.ikebanaSub.map(([id, label]) => <a href={`${routes.ikebana[lang]}#${id}`}>{label}</a>)}
+            </div>
+          </div>
+        ) : <a href={routes[k][lang]} aria-current={isActive(k) ? 'page' : undefined}>{t.nav[k]}</a>)}
         <a class="nav-book" href={routes.visit[lang]} aria-current={isActive('visit') ? 'page' : undefined}>{t.nav.visit}</a>
         <span class="lang" aria-label={t.langLabel}>
           {lang === 'no' ? <><b>NO</b> / <a href={otherHref} hreflang="en" lang="en">EN</a></> : <><a href={otherHref} hreflang="nb" lang="nb">NO</a> / <b>EN</b></>}
@@ -86,6 +94,15 @@ const isActive = (k: RouteKey) => current === routes[k][lang] || (k === 'blog' &
       const open = header?.classList.toggle('open');
       toggle.setAttribute('aria-expanded', String(!!open));
     });
+    // Undermeny for Om Ikebana: åpnes ved pekeren, tastatur eller trykk.
+    document.querySelectorAll('.has-sub').forEach((item) => {
+      const btn = item.querySelector<HTMLButtonElement>('.sub-toggle')!;
+      const set = (open: boolean) => { item.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+      btn.addEventListener('click', () => set(!item.classList.contains('open')));
+      item.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') { set(false); btn.focus(); } });
+      document.addEventListener('click', (e) => { if (!item.contains(e.target as Node)) set(false); });
+      item.querySelectorAll('.sub a').forEach((a) => a.addEventListener('click', () => { set(false); header?.classList.remove('open'); toggle?.setAttribute('aria-expanded', 'false'); }));
+    });
     // Myk inntoning av seksjoner (av når brukeren ber om redusert bevegelse).
     const els = document.querySelectorAll('.reveal');
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
@@ -112,6 +129,15 @@ const isActive = (k: RouteKey) => current === routes[k][lang] || (k === 'blog' &
   .main-nav { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; }
   .main-nav a[aria-current='page'] { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--maple); }
   .nav-book { border: 1px solid currentColor; padding: 10px 18px; }
+  .has-sub { position: relative; display: flex; align-items: center; gap: 2px; }
+  .sub-toggle { background: none; border: 0; color: inherit; font-size: 12px; padding: 4px; cursor: pointer; line-height: 1; }
+  .sub { display: none; position: absolute; top: 100%; left: -18px; z-index: 30; min-width: 250px; padding: 14px 0; margin-top: 10px; background: var(--ivory); color: var(--ink); border: 1px solid var(--stone); box-shadow: 0 20px 40px -28px rgba(36,41,35,.55); }
+  .sub::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+  .sub a { display: block; padding: 8px 20px; white-space: nowrap; }
+  .overlay .main-nav .sub a:hover, .sub a:hover { color: var(--maple); background: var(--sand); text-decoration: none !important; }
+  @media (min-width: 981px) {
+    .has-sub:hover .sub, .has-sub:focus-within .sub, .has-sub.open .sub { display: block; }
+  }
   .overlay .nav-book { border-color: rgba(245,241,232,.75); }
   @media (max-width: 980px) {
     .menu-toggle { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: inherit; font: 600 14px var(--sans); cursor: pointer; padding: 8px 0; }
@@ -120,6 +146,11 @@ const isActive = (k: RouteKey) => current === routes[k][lang] || (k === 'blog' &
     .main-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: flex-start; gap: 18px; padding: 28px var(--pad) 36px; background: var(--ivory); color: var(--ink); font-size: 18px; border-bottom: 1px solid var(--stone); box-shadow: 0 20px 40px -30px rgba(36,41,35,.5); }
     .site-header.open .main-nav { display: flex; }
     .overlay .main-nav .nav-book { border-color: var(--ink); }
+    .has-sub { flex-direction: column; align-items: flex-start; }
+    .sub-toggle { display: none; }
+    .sub { display: flex; flex-direction: column; position: static; border: 0; box-shadow: none; background: none; padding: 6px 0 0 16px; margin: 0; min-width: 0; gap: 4px; font-size: 15px; }
+    .sub::before { display: none; }
+    .sub a { padding: 4px 0; color: var(--ink-soft); }
   }
 
   .site-footer { padding: 64px var(--pad); display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: flex-end; font-size: 14px; border-top: 1px solid var(--stone); }

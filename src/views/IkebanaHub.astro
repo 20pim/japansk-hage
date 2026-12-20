@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageIntro from '../components/PageIntro.astro';
 import Maple from '../components/Maple.astro';
 import { routes, CONTACT_EMAIL, type Lang } from '../i18n';
 import { aboutImages, galleryItems, ikebanaHref, sized } from '../lib/ikebana';
@@ -17,7 +16,6 @@ const c = {
     description: 'Lisbeth Lerum har studert ikebana i 35 år og underviser i Sogetsu-skolen. Kurs, demonstrasjoner, foredrag og et galleri med arrangementer.',
     eyebrow: 'Japansk blomsterkunst',
     h1: 'Ikebana',
-    lead: 'Hagen og ikebana henger sammen. Begge handler om å se naturen, ta vare på det enkle og finne ro.',
     whatH: 'Hva er ikebana?',
     what: [
       'Ikebana, japansk blomsterkunst, er skulpturell kunst og meditasjonsform, som allerede i det sjette århundre ble brukt ved religiøse ofringer i Japan. Av alle japanske kunstformer er ikebana den mest kjente og mest aktive verden over.',
@@ -67,7 +65,6 @@ const c = {
     description: 'Lisbeth Lerum has studied ikebana for 35 years and teaches the Sogetsu school. Courses, demonstrations, talks and a gallery of arrangements.',
     eyebrow: 'Japanese flower art',
     h1: 'Ikebana',
-    lead: 'The garden and ikebana belong together. Both are about seeing nature, caring for what is simple and finding calm.',
     whatH: 'What is ikebana?',
     what: [
       'Ikebana, the Japanese art of flower arranging, is a sculptural art and a form of meditation, used in religious offerings in Japan as early as the sixth century. Of all the Japanese art forms, ikebana is the best known and most widely practised around the world.',
@@ -116,17 +113,20 @@ const c = {
 const galleryHref = lang === 'en' ? routes.ikebana.en + 'gallery/' : ikebanaHref('galleri');
 ---
 <Base lang={lang} title={c.title} description={c.description} route="ikebana">
-  <PageIntro eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+  <header class="wrap ike-head">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1 class="ike-title">{c.h1}</h1>
+  </header>
 
-  <section class="wrap what">
+  <section class="wrap what" id="hva-er-ikebana">
     <div class="reveal">
       <h2 class="h2">{c.whatH}</h2>
       {c.what.map((p) => <p>{p}</p>)}
     </div>
-    <figure class="print reveal"><img src={aboutImages.flower} alt={c.flowerAlt} loading="lazy" decoding="async" referrerpolicy="no-referrer" /></figure>
+    <figure class="print reveal flower"><img src={aboutImages.flower} alt={c.flowerAlt} decoding="async" referrerpolicy="no-referrer" /><span class="mark" aria-hidden="true">Lisbeth Lerum</span></figure>
   </section>
 
-  <section class="about section">
+  <section class="about section" id="lisbeth">
     <div class="wrap about-grid">
       <figure class="print portrait reveal"><img src={aboutImages.lisbeth} alt={c.lisbethAlt} loading="lazy" decoding="async" referrerpolicy="no-referrer" /></figure>
       <div class="reveal">
@@ -142,7 +142,7 @@ const galleryHref = lang === 'en' ? routes.ikebana.en + 'gallery/' : ikebanaHref
     </div>
   </section>
 
-  <section class="wrap kurs section">
+  <section class="wrap kurs section" id="kurs">
     <div class="reveal">
       <p class="eyebrow">{c.kursEyebrow}</p>
       <h2 class="h2">{c.kursH}</h2>
@@ -157,7 +157,7 @@ const galleryHref = lang === 'en' ? routes.ikebana.en + 'gallery/' : ikebanaHref
     </div>
   </section>
 
-  <section class="gallery-band section">
+  <section class="gallery-band section" id="galleri">
     <div class="wrap">
       <div class="g-head">
         <div><h2 class="h2">{c.galleryH}</h2><p class="muted">{c.galleryP}</p></div>
@@ -169,7 +169,7 @@ const galleryHref = lang === 'en' ? routes.ikebana.en + 'gallery/' : ikebanaHref
     </div>
   </section>
 
-  <section class="wrap section reads">
+  <section class="wrap section reads" id="les-mer">
     <h2 class="h2">{c.readH}</h2>
     <div class="read-grid">
       {c.reads.map((r) => <a class="read reveal" href={ikebanaHref(r.k as any)}><h3 class="h3">{r.h}{nbNote && <span class="small muted nb">{nbNote}</span>}</h3><p>{r.p}</p></a>)}
@@ -177,7 +177,7 @@ const galleryHref = lang === 'en' ? routes.ikebana.en + 'gallery/' : ikebanaHref
     </div>
   </section>
 
-  <section class="contact section">
+  <section class="contact section" id="kontakt">
     <div class="wrap-narrow center">
       <h2 class="h2">{c.contactH}</h2>
       <p class="lead">{c.contactP} <a class="link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
@@ -188,6 +188,11 @@ const galleryHref = lang === 'en' ? routes.ikebana.en + 'gallery/' : ikebanaHref
 </Base>
 
 <style>
+  .ike-head { padding-top: clamp(56px, 7vw, 100px); padding-bottom: clamp(40px, 5vw, 72px); }
+  .ike-title { font-size: clamp(72px, 12vw, 168px); line-height: .95; letter-spacing: -.01em; }
+  section[id] { scroll-margin-top: 24px; }
+  .flower { position: relative; }
+  .mark { position: absolute; right: 24px; bottom: 20px; font-family: var(--serif); font-style: italic; font-size: 15px; letter-spacing: .06em; color: rgba(255,255,255,.72); text-shadow: 0 1px 2px rgba(0,0,0,.25); pointer-events: none; user-select: none; }
   .what { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: center; padding-bottom: clamp(64px, 8vw, 110px); }
   .what .h2 { margin-bottom: 18px; }
   .what p { font-size: 18px; }

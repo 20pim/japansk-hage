@@ -24,7 +24,8 @@ export const ui = {
   no: {
     siteName: 'Den japanske hagen',
     siteSuffix: 'på Nesodden',
-    nav: { story: 'Vår historie', ikebana: 'Ikebana', blog: 'Ikebana blogg', visit: 'Planlegg besøket' },
+    nav: { story: 'Historien bak hagen', ikebana: 'Om Ikebana', blog: 'Ikebana blogg', visit: 'Planlegg besøket' },
+    ikebanaSub: [['hva-er-ikebana', 'Hva er ikebana?'], ['lisbeth', 'Om Lisbeth Lerum'], ['kurs', 'Kurs, demo og foredrag'], ['galleri', 'Ikebana galleri'], ['les-mer', 'Zen og japansk touch'], ['kontakt', 'Kontakt']],
     skip: 'Hopp til innhold',
     menu: 'Meny',
     close: 'Lukk',
@@ -37,7 +38,8 @@ export const ui = {
   en: {
     siteName: 'The Japanese Garden',
     siteSuffix: 'in Nesodden',
-    nav: { story: 'Our Story', ikebana: 'Ikebana', blog: 'Ikebana blog', visit: 'Plan Your Visit' },
+    nav: { story: 'The Story of the Garden', ikebana: 'About Ikebana', blog: 'Ikebana blog', visit: 'Plan Your Visit' },
+    ikebanaSub: [['hva-er-ikebana', 'What is ikebana?'], ['lisbeth', 'About Lisbeth Lerum'], ['kurs', 'Courses, demos and talks'], ['galleri', 'Ikebana gallery'], ['les-mer', 'Zen and a Japanese touch'], ['kontakt', 'Contact']],
     skip: 'Skip to content',
     menu: 'Menu',
     close: 'Close',
