@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { routes, type Lang } from '../i18n';
+import { galleryItems, sized } from '../lib/ikebana';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const items = galleryItems();
+const c = {
+  no: { title: 'Ikebana galleri', description: 'Et utvalg av Lisbeth Lerums ikebana-arrangementer.', eyebrow: 'Ikebana', lead: 'Et utvalg av mine arrangementer, fra klassisk form til fristil.', alt: 'Ikebana-arrangement', back: 'Tilbake til Ikebana', alt2: routes.ikebana.en + 'gallery/' },
+  en: { title: 'Ikebana gallery', description: 'A selection of ikebana arrangements by Lisbeth Lerum.', eyebrow: 'Ikebana', lead: 'A selection of my arrangements, from classical form to free style. Titles are in Norwegian.', alt: 'Ikebana arrangement', back: 'Back to Ikebana', alt2: routes.ikebana.no + 'galleri/' },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.description} route="ikebana" altHref={c.alt2}>
+  <PageIntro eyebrow={c.eyebrow} title={c.title} lead={c.lead} />
+  <section class="wrap gallery">
+    {items.map((g) => (
+      <figure>
+        <a href={sized(g.src, 1600)} target="_blank" rel="noopener"><img src={sized(g.src, 800)} alt={g.title ? `${c.alt}: ${g.title}` : c.alt} loading="lazy" decoding="async" referrerpolicy="no-referrer" /></a>
+        {g.title && <figcaption>{g.title}</figcaption>}
+      </figure>
+    ))}
+  </section>
+  <p class="wrap back"><a class="link" href={routes.ikebana[lang]}>{c.back}</a></p>
+</Base>
+<style>
+  .gallery { columns: 3 280px; column-gap: 20px; }
+  figure { margin: 0 0 20px; break-inside: avoid; background: var(--paper); border: 1px solid var(--ink); padding: 8px; }
+  figure img { width: 100%; }
+  figcaption { font-family: var(--serif); font-style: italic; font-size: 20px; text-align: center; padding: 10px 0 4px; }
+  .back { padding-top: 40px; padding-bottom: 120px; }
+</style>

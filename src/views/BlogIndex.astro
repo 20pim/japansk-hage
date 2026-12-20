@@ -3,38 +3,138 @@ import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import PostCard from '../components/PostCard.astro';
 import { posts } from '../lib/blog';
-import type { Lang } from '../i18n';
+import { categories, postCategories } from '../lib/categories';
+import { url, type Lang } from '../i18n';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const c = {
-  no: { title: 'Ikebana blogg', description: 'Bloggen om ikebana, Japan og den japanske hagen på Nesodden.', eyebrow: 'Ikebana blogg', h: 'Blogg: mer om ikebana & hage', lead: 'Om ikebana, japansk kultur og livet i den japanske hagen.', count: (n: number) => `${n} innlegg`, empty: 'Innleggene lastes inn snart.' },
-  en: { title: 'Ikebana blog', description: 'The blog about ikebana, Japan and the Japanese garden at Nesodden.', eyebrow: 'Ikebana blog', h: 'Blog: more on ikebana & gardens', lead: 'About ikebana, Japanese culture and life in the Japanese garden. The posts are written in Norwegian.', count: (n: number) => `${n} posts`, empty: 'Posts are on their way.' },
+  no: { title: 'Ikebana blogg', description: 'Bloggen om ikebana, Japan og den japanske hagen på Nesodden.', eyebrow: 'Ikebana blogg', h: 'Blogg: mer om ikebana & hage', lead: 'Om ikebana, japansk kultur og livet i den japanske hagen.', count: (n: number) => `${n} innlegg`, empty: 'Innleggene lastes inn snart.',
+    search: 'Søk i bloggen', searchPh: 'Søk etter for eksempel sakura, tehuset eller jul', all: 'Alle', sort: 'Sorter', newest: 'Nyeste først', oldest: 'Eldste først', none: 'Ingen innlegg passer til søket.', shown: 'innlegg', cats: 'Kategorier', reset: 'Vis alle' },
+  en: { title: 'Ikebana blog', description: 'The blog about ikebana, Japan and the Japanese garden in Nesodden.', eyebrow: 'Ikebana blog', h: 'Blog: more on ikebana & gardens', lead: 'About ikebana, Japanese culture and life in the Japanese garden. The posts are written in Norwegian, so search in Norwegian for the best results.', count: (n: number) => `${n} posts`, empty: 'Posts are on their way.',
+    search: 'Search the blog', searchPh: 'Try for example sakura, tehuset or jul', all: 'All', sort: 'Sort', newest: 'Newest first', oldest: 'Oldest first', none: 'No posts match your search.', shown: 'posts', cats: 'Categories', reset: 'Show all' },
 }[lang];
+const order = ['ikebana', 'hagen', 'elever', 'utstillinger', 'kultur', 'arstider', 'reiser'] as const;
+const cats = order.map((id) => categories.find((x) => x.id === id)!);
+const postCats = new Map(posts.map((p) => [p.id, postCategories(p)]));
+const countFor = (id: string) => posts.filter((p) => postCats.get(p.id)!.includes(id as any)).length;
 const years = [...new Set(posts.map((p) => p.published.slice(0, 4)))];
 ---
 <Base lang={lang} title={c.title} description={c.description} route="blog">
-  <PageIntro eyebrow={c.eyebrow} title={c.h} lead={c.lead}>
-    {years.length > 0 && (
-      <nav class="years" aria-label="År">
-        <span class="muted small">{c.count(posts.length)}</span>
-        {years.map((y) => <a href={`#y${y}`}>{y}</a>)}
-      </nav>
-    )}
-  </PageIntro>
-  <div class="wrap" style="padding-bottom: 120px">
+  <PageIntro eyebrow={c.eyebrow} title={c.h} lead={c.lead} />
+
+  <div class="wrap tools" data-index={url('/blogg/sok.json')}>
+    <div class="search-row">
+      <label class="search">
+        <span class="sr">{c.search}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+        <input type="search" id="blog-q" placeholder={c.searchPh} autocomplete="off" />
+      </label>
+      <label class="sort"><span>{c.sort}</span>
+        <select id="blog-sort">
+          <option value="new">{c.newest}</option>
+          <option value="old">{c.oldest}</option>
+        </select>
+      </label>
+    </div>
+    <div class="chips" role="group" aria-label={c.cats}>
+      <button type="button" class="chip" data-cat="" aria-pressed="true">{c.all} <span>{posts.length}</span></button>
+      {cats.map((k) => <button type="button" class="chip" data-cat={k.id} aria-pressed="false">{k[lang]} <span>{countFor(k.id)}</span></button>)}
+    </div>
+    <p class="status small muted" aria-live="polite"><span id="blog-count">{c.count(posts.length)}</span></p>
+  </div>
+
+  <div class="wrap list" style="padding-bottom: 120px">
     {posts.length === 0 && <p>{c.empty}</p>}
+    <p class="none" hidden>{c.none} <button type="button" class="link reset">{c.reset}</button></p>
     {years.map((y) => (
-      <section id={`y${y}`} class="year">
+      <section class="year" data-year={y}>
         <h2 class="h2">{y}</h2>
-        <div class="grid">{posts.filter((p) => p.published.startsWith(y)).map((p) => <PostCard post={p} lang={lang} />)}</div>
+        <div class="grid">{posts.filter((p) => p.published.startsWith(y)).map((p) => (
+          <div class="item" data-id={p.id} data-cats={postCats.get(p.id)!.join(' ')} data-t={(p.title + ' ' + p.excerpt).toLowerCase()}>
+            <PostCard post={p} lang={lang} />
+          </div>
+        ))}</div>
       </section>
     ))}
   </div>
 </Base>
+
+<script define:vars={{ countWord: c.shown }}>
+  const tools = document.querySelector('.tools');
+  const q = document.getElementById('blog-q');
+  const sort = document.getElementById('blog-sort');
+  const chips = [...document.querySelectorAll('.chip')];
+  const list = document.querySelector('.list');
+  const items = [...document.querySelectorAll('.item')];
+  const years = [...document.querySelectorAll('.year')];
+  const none = document.querySelector('.none');
+  const count = document.getElementById('blog-count');
+  let cat = new URLSearchParams(location.search).get('kategori') || '';
+  let full = null; let loading = null;
+  const loadIndex = () => loading || (loading = fetch(tools.dataset.index).then((r) => r.json()).then((rows) => { full = new Map(rows); apply(); }).catch(() => {}));
+  const norm = (s) => s.toLowerCase().normalize('NFC').trim();
+
+  function apply() {
+    const words = norm(q.value).split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const el of items) {
+      const hay = el.dataset.t + ' ' + (full ? full.get(el.dataset.id) || '' : '');
+      const ok = (!cat || el.dataset.cats.split(' ').includes(cat)) && words.every((w) => hay.includes(w));
+      el.hidden = !ok;
+      if (ok) n++;
+    }
+    for (const y of years) y.hidden = !y.querySelector('.item:not([hidden])');
+    none.hidden = n > 0;
+    count.textContent = `${n} ${countWord}`;
+    for (const ch of chips) ch.setAttribute('aria-pressed', String(ch.dataset.cat === cat));
+  }
+
+  function order() {
+    const dir = sort.value;
+    const want = dir === 'old' ? 'old' : 'new';
+    if (list.dataset.order === want || (!list.dataset.order && want === 'new')) return;
+    list.dataset.order = want;
+    years.slice().reverse().forEach((y) => list.appendChild(y));
+    for (const y of years) { const g = y.querySelector('.grid'); [...g.children].reverse().forEach((x) => g.appendChild(x)); }
+  }
+
+  q.addEventListener('focus', loadIndex, { once: true });
+  q.addEventListener('input', () => { loadIndex(); apply(); });
+  sort.addEventListener('change', order);
+  for (const ch of chips) ch.addEventListener('click', () => {
+    cat = ch.dataset.cat;
+    const u = new URL(location.href);
+    if (cat) u.searchParams.set('kategori', cat); else u.searchParams.delete('kategori');
+    history.replaceState(null, '', u);
+    apply();
+  });
+  none.querySelector('.reset').addEventListener('click', () => { q.value = ''; cat = ''; history.replaceState(null, '', location.pathname); apply(); });
+  apply();
+</script>
+
 <style>
-  .years { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; margin-top: 32px; }
-  .years a { font-weight: 600; }
-  .year { padding-top: 48px; scroll-margin-top: 24px; }
+  .tools { position: sticky; top: 0; z-index: 5; background: var(--ivory); padding-top: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--stone); }
+  .search-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: stretch; }
+  .search { flex: 1 1 320px; position: relative; display: flex; align-items: center; }
+  .search svg { position: absolute; left: 14px; width: 20px; height: 20px; fill: none; stroke: var(--ink-soft); stroke-width: 1.6; }
+  .search input { width: 100%; font: 16px var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--stone); border-radius: 0; padding: 13px 14px 13px 44px; }
+  .search input:focus, .sort select:focus { outline: 2px solid var(--moss); outline-offset: 0; border-color: var(--moss); }
+  .sort { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+  .sort select { font: 15px var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--stone); border-radius: 0; padding: 12px 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip { font: 600 13px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--stone); padding: 7px 12px; cursor: pointer; transition: background .2s var(--ease); }
+  .chip span { font-weight: 400; color: var(--ink-soft); margin-left: 4px; font-variant-numeric: lining-nums; }
+  .chip:hover { border-color: var(--ink); }
+  .chip[aria-pressed='true'] { background: var(--moss-dark); border-color: var(--moss-dark); color: var(--ivory); }
+  .chip[aria-pressed='true'] span { color: var(--sage); }
+  .status { margin: 10px 0 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .none { padding-top: 48px; font-size: 18px; }
+  .reset { background: none; border: 0; border-bottom: 1px solid currentColor; cursor: pointer; font: inherit; font-weight: 600; color: inherit; padding: 0 0 2px; }
+  .year { padding-top: 48px; }
   .year h2 { margin-bottom: 28px; border-bottom: 1px solid var(--stone); padding-bottom: 12px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+  .item[hidden], .year[hidden] { display: none; }
+  .item > :global(.post-card) { height: 100%; }
+  @media (max-width: 640px) { .tools { position: static; } }
 </style>

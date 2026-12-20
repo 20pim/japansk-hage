@@ -1,0 +1,230 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Maple from '../components/Maple.astro';
+import { routes, CONTACT_EMAIL, type Lang } from '../i18n';
+import { aboutImages, galleryItems, ikebanaHref, sized } from '../lib/ikebana';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const gallery = galleryItems();
+const preview = gallery.slice(0, 8);
+const nbNote = lang === 'en' ? ' (in Norwegian)' : '';
+
+const c = {
+  no: {
+    title: 'Ikebana',
+    description: 'Lisbeth Lerum har studert ikebana i 35 år og underviser i Sogetsu-skolen. Kurs, demonstrasjoner, foredrag og et galleri med arrangementer.',
+    eyebrow: 'Japansk blomsterkunst',
+    h1: 'Ikebana',
+    lead: 'Hagen og ikebana henger sammen. Begge handler om å se naturen, ta vare på det enkle og finne ro.',
+    whatH: 'Hva er ikebana?',
+    what: [
+      'Ikebana, japansk blomsterkunst, er skulpturell kunst og meditasjonsform, som allerede i det sjette århundre ble brukt ved religiøse ofringer i Japan. Av alle japanske kunstformer er ikebana den mest kjente og mest aktive verden over.',
+      'Så selv om man kan spore den tilbake flere århundrer, er den fortsatt en meget levende kunstform i Japan. Ikebana har en enkelhet og en egen skjønnhet som fanger både øye og sinn, og som stadig blir oppdaget av flere og flere over hele verden.',
+    ],
+    flowerAlt: 'Et ikebana-arrangement av Lisbeth Lerum',
+    aboutEyebrow: 'Om meg og bloggen',
+    aboutH: 'Lisbeth Lerum',
+    about: [
+      'Jeg har studert ikebana i 35 år, og undervist i kunstformen i 25 år. Mine eksamener har jeg fra Sogetsu-skolen i Japan, og i dag innehar jeg en av de høyeste gradene (1st grade Somu).',
+      'Jeg holder foredrag, demonstrasjoner og utstillinger. I tillegg til å ha deltatt i tre kunstbøker om ikebana, har jeg også deltatt i flere TV-program. Jeg jobber for den japanske ambassade med ikebana, og har gjort dette i 20 år.',
+      'Jeg vil med bloggen gi noen glimt inn i ikebanakunsten. Min japansk inspirerte hage vil jeg også dele litt fra, kanskje til inspirasjon og glede for flere :)',
+    ],
+    sign: 'Hilsen Sensei',
+    lisbethAlt: 'Lisbeth Lerum',
+    booksAlt: 'Kunstbøkene om ikebana som Lisbeth har deltatt i',
+    certAlt: 'Sertifikat fra Sogetsu-skolen',
+    booksCap: 'Tre kunstbøker om ikebana',
+    certCap: 'Sertifikat fra Sogetsu',
+    kursEyebrow: 'Kurs, demo og foredrag',
+    kursH: 'Alle kan ha glede av å lage ikebana',
+    kurs: [
+      'Ikebana er ikke bare vakre blomsterarrangementer, men arrangementer med mening. Med symbolikk, zen-filosofi, eleganse, årstidene og temaer har arrangementene nesten alltid en dypere mening.',
+      'Kursene går over hele året, fra januar til mai og fra september til desember. Jeg representerer Sogetsu-skolen i Norge, som er Japans største ikebanaskole. Vi bruker Sogetsus lærebøker, og undervisningen foregår på norsk. Vi drikker alltid litt te før undervisningen starter.',
+    ],
+    kursListH: 'Undervisningen inneholder',
+    kursList: ['Klassisk ikebana (bunnet form)', 'Moderne ikebana (fristil)', 'Den tekniske delen', 'Teori og historie', 'Fargelære og fargenes påvirkning', 'Form, linje, skisser og teknikker', 'En liten innføring i japansk kultur, som teseremoni og tehage', 'Poesi: haiku', 'Sogetsu-lære'],
+    otherH: 'Annet',
+    other: ['Foredrag, demonstrasjoner og utstillinger, i mindre eller større sammenheng.', 'Dekorasjon og designarbeid.'],
+    kursMore: 'Les hele siden om kurs',
+    galleryH: 'Ikebana galleri',
+    galleryP: 'Et utvalg av mine arrangementer.',
+    galleryMore: `Se hele galleriet (${gallery.length} bilder)`,
+    readH: 'Les mer',
+    reads: [
+      { k: 'zen', h: 'Zens betydning i Japan og ikebana', p: 'Om zen-filosofien bak ikebana, og de tre linjene himmel, menneske og jord.' },
+      { k: 'touch', h: 'En japansk touch i hjem og hage', p: 'Hvorfor den japanske hagen ble mitt valg, og hvordan alle kan få en japansk touch, selv på en balkong.' },
+      { k: 'kurs', h: 'Kurs, demo og foredrag', p: 'Hele siden om kursene, med bilder av utstyret og lærebøkene vi bruker.' },
+    ],
+    blogLink: 'Til bloggen',
+    contactH: 'Kontakt meg',
+    contactP: 'Ta gjerne kontakt for kurs, foredrag, demonstrasjoner, dekorasjon eller en hagevandring. Send en e-post til',
+    visit: 'Planlegg et besøk i hagen',
+  },
+  en: {
+    title: 'Ikebana',
+    description: 'Lisbeth Lerum has studied ikebana for 35 years and teaches the Sogetsu school. Courses, demonstrations, talks and a gallery of arrangements.',
+    eyebrow: 'Japanese flower art',
+    h1: 'Ikebana',
+    lead: 'The garden and ikebana belong together. Both are about seeing nature, caring for what is simple and finding calm.',
+    whatH: 'What is ikebana?',
+    what: [
+      'Ikebana, the Japanese art of flower arranging, is a sculptural art and a form of meditation, used in religious offerings in Japan as early as the sixth century. Of all the Japanese art forms, ikebana is the best known and most widely practised around the world.',
+      'So although it can be traced back many centuries, it is still a very living art form in Japan. Ikebana has a simplicity and a beauty of its own that captures both eye and mind, and more and more people around the world keep discovering it.',
+    ],
+    flowerAlt: 'An ikebana arrangement by Lisbeth Lerum',
+    aboutEyebrow: 'About me and the blog',
+    aboutH: 'Lisbeth Lerum',
+    about: [
+      'I have studied ikebana for 35 years and taught it for 25. I took my examinations with the Sogetsu school in Japan, and today I hold one of its highest grades (1st grade Somu).',
+      'I give talks, demonstrations and exhibitions. I have contributed to three art books about ikebana and taken part in several TV programmes. I have worked with ikebana for the Japanese embassy for 20 years.',
+      'With the blog I want to give a few glimpses into the art of ikebana. I also share a little from my Japanese-inspired garden, perhaps as inspiration and joy for others :)',
+    ],
+    sign: 'Greetings, Sensei',
+    lisbethAlt: 'Lisbeth Lerum',
+    booksAlt: 'The art books about ikebana that Lisbeth has contributed to',
+    certAlt: 'Certificate from the Sogetsu school',
+    booksCap: 'Three art books about ikebana',
+    certCap: 'Sogetsu certificate',
+    kursEyebrow: 'Courses, demonstrations and talks',
+    kursH: 'Anyone can enjoy making ikebana',
+    kurs: [
+      'Ikebana is not just beautiful flower arrangements, but arrangements with meaning. Through symbolism, Zen philosophy, elegance, the seasons and themes, the arrangements almost always carry a deeper meaning.',
+      'Courses run throughout the year, from January to May and from September to December. I represent the Sogetsu school in Norway, the largest ikebana school in Japan. We use the Sogetsu textbooks, and classes are taught in Norwegian. We always have a little tea before class begins.',
+    ],
+    kursListH: 'Classes cover',
+    kursList: ['Classical ikebana (bound form)', 'Modern ikebana (free style)', 'Technique', 'Theory and history', 'Colour theory and the effect of colours', 'Form, line, sketching and techniques', 'A short introduction to Japanese culture, such as the tea ceremony and tea gardens', 'Poetry: haiku', 'Sogetsu teaching'],
+    otherH: 'Also',
+    other: ['Talks, demonstrations and exhibitions, small or large.', 'Decoration and design work.'],
+    kursMore: 'Read the full course page (in Norwegian)',
+    galleryH: 'Ikebana gallery',
+    galleryP: 'A selection of my arrangements.',
+    galleryMore: `See the whole gallery (${gallery.length} photos)`,
+    readH: 'Read more',
+    reads: [
+      { k: 'zen', h: 'The meaning of Zen in Japan and ikebana', p: 'On the Zen philosophy behind ikebana, and the three lines of heaven, man and earth.' },
+      { k: 'touch', h: 'A Japanese touch in home and garden', p: 'Why the Japanese garden became my choice, and how anyone can add a Japanese touch, even on a balcony.' },
+      { k: 'kurs', h: 'Courses, demonstrations and talks', p: 'The full course page, with photos of the tools and textbooks we use.' },
+    ],
+    blogLink: 'Go to the blog',
+    contactH: 'Get in touch',
+    contactP: 'Feel free to get in touch about courses, talks, demonstrations, decoration or a garden walk. Email',
+    visit: 'Plan a visit to the garden',
+  },
+}[lang];
+const galleryHref = lang === 'en' ? routes.ikebana.en + 'gallery/' : ikebanaHref('galleri');
+---
+<Base lang={lang} title={c.title} description={c.description} route="ikebana">
+  <PageIntro eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+
+  <section class="wrap what">
+    <div class="reveal">
+      <h2 class="h2">{c.whatH}</h2>
+      {c.what.map((p) => <p>{p}</p>)}
+    </div>
+    <figure class="print reveal"><img src={aboutImages.flower} alt={c.flowerAlt} loading="lazy" decoding="async" referrerpolicy="no-referrer" /></figure>
+  </section>
+
+  <section class="about section">
+    <div class="wrap about-grid">
+      <figure class="print portrait reveal"><img src={aboutImages.lisbeth} alt={c.lisbethAlt} loading="lazy" decoding="async" referrerpolicy="no-referrer" /></figure>
+      <div class="reveal">
+        <p class="eyebrow">{c.aboutEyebrow}</p>
+        <h2 class="h2">{c.aboutH}</h2>
+        {c.about.map((p) => <p>{p}</p>)}
+        <p class="sign">{c.sign}</p>
+        <div class="creds">
+          <figure><img src={aboutImages.books} alt={c.booksAlt} loading="lazy" decoding="async" referrerpolicy="no-referrer" /><figcaption>{c.booksCap}</figcaption></figure>
+          <figure><img src={aboutImages.certificate} alt={c.certAlt} loading="lazy" decoding="async" referrerpolicy="no-referrer" /><figcaption>{c.certCap}</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap kurs section">
+    <div class="reveal">
+      <p class="eyebrow">{c.kursEyebrow}</p>
+      <h2 class="h2">{c.kursH}</h2>
+      {c.kurs.map((p) => <p>{p}</p>)}
+      <h3 class="h3 sub">{c.otherH}</h3>
+      <ul>{c.other.map((x) => <li>{x}</li>)}</ul>
+      <p><a class="link" href={ikebanaHref('kurs')}>{c.kursMore}</a></p>
+    </div>
+    <div class="kurs-list reveal">
+      <h3 class="h3">{c.kursListH}</h3>
+      <ol>{c.kursList.map((x) => <li>{x}</li>)}</ol>
+    </div>
+  </section>
+
+  <section class="gallery-band section">
+    <div class="wrap">
+      <div class="g-head">
+        <div><h2 class="h2">{c.galleryH}</h2><p class="muted">{c.galleryP}</p></div>
+        <a class="link" href={galleryHref}>{c.galleryMore}</a>
+      </div>
+      <div class="g-grid">
+        {preview.map((g) => <a href={galleryHref} class="g-item"><img src={sized(g.src, 600)} alt={g.title || c.flowerAlt} loading="lazy" decoding="async" referrerpolicy="no-referrer" /></a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section reads">
+    <h2 class="h2">{c.readH}</h2>
+    <div class="read-grid">
+      {c.reads.map((r) => <a class="read reveal" href={ikebanaHref(r.k as any)}><h3 class="h3">{r.h}{nbNote && <span class="small muted nb">{nbNote}</span>}</h3><p>{r.p}</p></a>)}
+      <a class="read reveal" href={routes.blog[lang]}><h3 class="h3">{lang === 'en' ? 'Ikebana blog' : 'Ikebana blogg'}</h3><p>{lang === 'en' ? 'Weekly arrangements, students, exhibitions and news from the garden, since 2017.' : 'Ukens arrangementer, elever, utstillinger og nytt fra hagen, siden 2017.'}</p></a>
+    </div>
+  </section>
+
+  <section class="contact section">
+    <div class="wrap-narrow center">
+      <h2 class="h2">{c.contactH}</h2>
+      <p class="lead">{c.contactP} <a class="link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+      <p><a class="btn btn-maple" href={routes.visit[lang]}>{c.visit}</a></p>
+      <div class="c-maple" aria-hidden="true"><Maple /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .what { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: center; padding-bottom: clamp(64px, 8vw, 110px); }
+  .what .h2 { margin-bottom: 18px; }
+  .what p { font-size: 18px; }
+  figure { margin: 0; }
+  .print img { width: 100%; }
+  .about { background: var(--sand); }
+  .about-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+  .portrait img { aspect-ratio: 3 / 4; object-fit: cover; }
+  .about .h2 { margin-bottom: 18px; }
+  .sign { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--maple-dark); }
+  .creds { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 28px; }
+  .creds img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--ink); padding: 6px; background: var(--paper); }
+  .creds figcaption { font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
+  .kurs { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+  .kurs .h2 { margin-bottom: 18px; }
+  .sub { margin: 28px 0 8px; }
+  .kurs-list { background: var(--paper); border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 6px; padding: 32px; }
+  .kurs-list ol { margin: 16px 0 0; padding-left: 22px; }
+  .kurs-list li { margin-bottom: 6px; }
+  .gallery-band { background: var(--moss-dark); color: var(--ivory); }
+  .gallery-band .muted { color: var(--sage); }
+  .g-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+  .g-head .link:hover { color: var(--ivory); opacity: .8; }
+  .g-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .g-item img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: opacity .3s var(--ease); }
+  .g-item:hover img { opacity: .85; }
+  .reads .h2 { margin-bottom: 28px; }
+  .read-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 32px; border-top: 1px solid var(--ink); }
+  .read { padding: 28px 0; border-bottom: 1px solid var(--stone); display: block; }
+  .read h3 { margin-bottom: 10px; }
+  .read p { margin: 0; }
+  .nb { font-family: var(--sans); display: block; margin-top: 4px; }
+  .contact { background: var(--paper); position: relative; overflow: hidden; }
+  .contact .h2 { margin-bottom: 16px; }
+  .c-maple { width: 240px; margin: 32px auto 0; opacity: .9; }
+  @media (max-width: 860px) {
+    .what, .about-grid, .kurs { grid-template-columns: 1fr; }
+    .g-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

@@ -11,17 +11,18 @@
  *   TURNSTILE_SECRET_KEY  (hemmelig)  fra Cloudflare Turnstile. Settes sammen med PUBLIC_TURNSTILE_SITE_KEY ved bygging.
  */
 
+const VISIT_TYPES = {
+  hagevandring: 'Hagevandring med foredrag',
+  teseremoni: 'Teseremoni med foredrag',
+};
 const SERVICES = {
-  hagevandring: 'Hagevandring',
-  servering: 'Servering',
-  teseremoni: 'Teseremoni',
-  foredrag: 'Foredrag',
+  servering: 'Servering (sushi og japansk grønn te)',
   skogbading: 'Skogbading',
 };
 const MAX_PEOPLE = 15;
 const MIN_FILL_MS = 3000; // raskere enn dette er nesten alltid en robot
-const THANKS = { no: '/bestill-besok/takk/', en: '/en/book-a-visit/thanks/' };
-const FORM = { no: '/bestill-besok/', en: '/en/book-a-visit/' };
+const THANKS = { no: '/planlegg-besoket/takk/', en: '/en/plan-your-visit/thanks/' };
+const FORM = { no: '/planlegg-besoket/', en: '/en/plan-your-visit/' };
 
 const clip = (v, n) => String(v ?? '').replace(/\r\n?/g, '\n').trim().slice(0, n);
 const oneLine = (v, n) => clip(v, n).replace(/[\n\t]+/g, ' ');
@@ -90,7 +91,8 @@ export async function onRequestPost({ request, env }) {
     people: Number.parseInt(String(form.get('people') || ''), 10),
     date: oneLine(form.get('date'), 10),
     date2: oneLine(form.get('date2'), 10),
-    services: form.getAll('services').map(String).filter((s) => s in SERVICES),
+    visitType: String(form.get('besokstype') || ''),
+    services: form.getAll('tillegg').map(String).filter((s) => s in SERVICES),
     message: clip(form.get('message'), 3000),
     consent: form.get('consent') === 'yes',
   };
@@ -101,6 +103,7 @@ export async function onRequestPost({ request, env }) {
   if (!Number.isInteger(data.people) || data.people < 1 || data.people > MAX_PEOPLE) errors.push('people');
   if (!isDate(data.date)) errors.push('date');
   if (data.date2 && !isDate(data.date2)) errors.push('date2');
+  if (!(data.visitType in VISIT_TYPES)) errors.push('besokstype');
   if (!data.consent) errors.push('consent');
   const links = (data.message.match(/https?:\/\//gi) || []).length;
   if (links > 2) errors.push('message');
@@ -116,7 +119,7 @@ export async function onRequestPost({ request, env }) {
   const rows = [
     ['Navn', data.name], ['E-post', data.email], ['Telefon', data.phone || '–'],
     ['Antall personer', String(data.people)], ['Ønsket dato', data.date], ['Alternativ dato', data.date2 || '–'],
-    ['Ønsker', services], ['Språk', lang === 'en' ? 'Engelsk' : 'Norsk'],
+    ['Type besøk', VISIT_TYPES[data.visitType]], ['Tillegg', services], ['Språk', lang === 'en' ? 'Engelsk' : 'Norsk'],
   ];
   const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n') + `\n\nMelding:\n${data.message || '–'}\n`;
   const html = `<h2 style="font-family:Georgia,serif;font-weight:400">Ny forespørsel om hagevandring</h2>

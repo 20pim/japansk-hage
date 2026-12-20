@@ -6,11 +6,11 @@ export const url = (path: string) => BASE + path;
 
 const rawRoutes = {
   home: { no: '/', en: '/en/' },
-  garden: { no: '/hagen/', en: '/en/the-garden/' },
   story: { no: '/var-historie/', en: '/en/our-story/' },
   visit: { no: '/planlegg-besoket/', en: '/en/plan-your-visit/' },
-  book: { no: '/bestill-besok/', en: '/en/book-a-visit/' },
-  thanks: { no: '/bestill-besok/takk/', en: '/en/book-a-visit/thanks/' },
+  book: { no: '/planlegg-besoket/#bestill', en: '/en/plan-your-visit/#book' },
+  thanks: { no: '/planlegg-besoket/takk/', en: '/en/plan-your-visit/thanks/' },
+  ikebana: { no: '/ikebana/', en: '/en/ikebana/' },
   blog: { no: '/blogg/', en: '/en/blog/' },
   privacy: { no: '/personvern/', en: '/en/privacy/' },
 } as const;
@@ -24,7 +24,7 @@ export const ui = {
   no: {
     siteName: 'Den japanske hagen',
     siteSuffix: 'på Nesodden',
-    nav: { garden: 'Hagen', story: 'Vår historie', visit: 'Planlegg besøket', blog: 'Ikebana blogg', book: 'Bestill besøk' },
+    nav: { story: 'Vår historie', ikebana: 'Ikebana', blog: 'Ikebana blogg', visit: 'Planlegg besøket' },
     skip: 'Hopp til innhold',
     menu: 'Meny',
     close: 'Lukk',
@@ -36,8 +36,8 @@ export const ui = {
   },
   en: {
     siteName: 'The Japanese Garden',
-    siteSuffix: 'at Nesodden',
-    nav: { garden: 'The Garden', story: 'Our Story', visit: 'Plan Your Visit', blog: 'Ikebana blog', book: 'Book a Visit' },
+    siteSuffix: 'in Nesodden',
+    nav: { story: 'Our Story', ikebana: 'Ikebana', blog: 'Ikebana blog', visit: 'Plan Your Visit' },
     skip: 'Skip to content',
     menu: 'Menu',
     close: 'Close',

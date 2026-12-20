@@ -6,16 +6,16 @@ const { lang, showCta = true } = Astro.props;
 const c = {
   no: {
     h: 'En hage å oppdage, etter avtale.',
-    p: `Hagen er åpen for besøk ${facts.season.no}. Alle besøk avtales på forhånd, for grupper på opptil ${facts.maxGroup} personer.`,
+    p: `Hagen er åpen for besøk ${facts.season.no}. Alle besøk avtales på forhånd, for grupper på opptil ${facts.maxGroup} personer. Et foredrag om japanske hager er alltid med.`,
     cta: 'Be om et besøk',
-    rows: [['Hagevandring', `kr ${facts.priceWalk}`], ['Servering', `kr ${facts.priceFood}`], ['Teseremoni', 'etter avtale'], ['Foredrag og skogbading', 'etter avtale']],
+    rows: [['Hagevandring med foredrag', `kr ${facts.priceWalk}`], ['Teseremoni med foredrag, i stedet for hagevandring', 'etter avtale'], ['Servering: sushi og japansk grønn te', `kr ${facts.priceFood}`]],
     per: 'Prisene gjelder per person.',
   },
   en: {
     h: 'A garden to discover, by arrangement.',
-    p: `The garden is open to visitors ${facts.season.en}. All visits are arranged in advance, for groups of up to ${facts.maxGroup} people.`,
+    p: `The garden is open to visitors ${facts.season.en}. All visits are arranged in advance, for groups of up to ${facts.maxGroup} people. A talk about Japanese gardens is always included.`,
     cta: 'Request a visit',
-    rows: [['Garden walk', `NOK ${facts.priceWalk}`], ['Food', `NOK ${facts.priceFood}`], ['Tea ceremony', 'by arrangement'], ['Talks and forest bathing', 'by arrangement']],
+    rows: [['Garden walk with talk', `NOK ${facts.priceWalk}`], ['Tea ceremony with talk, instead of the garden walk', 'by arrangement'], ['Food: sushi and Japanese green tea', `NOK ${facts.priceFood}`]],
     per: 'Prices are per person.',
   },
 }[lang];

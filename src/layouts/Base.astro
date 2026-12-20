@@ -20,9 +20,9 @@ const other: Lang = lang === 'no' ? 'en' : 'no';
 const otherHref = altHref ?? (route ? routes[route][other] : routes.home[other]);
 const fullTitle = route === 'home' ? `${t.siteName} ${t.siteSuffix}` : `${title} · ${t.siteName} ${t.siteSuffix}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const navItems: RouteKey[] = ['garden', 'story', 'visit', 'blog'];
+const navItems = ['story', 'ikebana', 'blog'] as const;
 const current = Astro.url.pathname;
-const isActive = (k: RouteKey) => current === routes[k][lang] || (k === 'blog' && current.startsWith(routes.blog.no));
+const isActive = (k: RouteKey) => current === routes[k][lang] || (k === 'blog' && current.startsWith(routes.blog[lang])) || (k === 'ikebana' && current.startsWith(routes.ikebana[lang]));
 ---
 <!doctype html>
 <html lang={lang === 'no' ? 'nb' : 'en'}>
@@ -51,7 +51,7 @@ const isActive = (k: RouteKey) => current === routes[k][lang] || (k === 'blog' &
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="hovedmeny"><span class="bars" aria-hidden="true"></span>{t.menu}</button>
       <nav id="hovedmeny" class="main-nav" aria-label={t.menu}>
         {navItems.map((k) => <a href={routes[k][lang]} aria-current={isActive(k) ? 'page' : undefined}>{t.nav[k]}</a>)}
-        <a class="nav-book" href={routes.book[lang]} aria-current={isActive('book') ? 'page' : undefined}>{t.nav.book}</a>
+        <a class="nav-book" href={routes.visit[lang]} aria-current={isActive('visit') ? 'page' : undefined}>{t.nav.visit}</a>
         <span class="lang" aria-label={t.langLabel}>
           {lang === 'no' ? <><b>NO</b> / <a href={otherHref} hreflang="en" lang="en">EN</a></> : <><a href={otherHref} hreflang="nb" lang="nb">NO</a> / <b>EN</b></>}
         </span>
@@ -73,7 +73,7 @@ const isActive = (k: RouteKey) => current === routes[k][lang] || (k === 'blog' &
     </div>
     <nav aria-label="Footer">
       {navItems.map((k) => <a href={routes[k][lang]}>{t.nav[k]}</a>)}
-      <a href={routes.book[lang]}>{t.nav.book}</a>
+      <a href={routes.visit[lang]}>{t.nav.visit}</a>
       <a href={routes.privacy[lang]}>{t.privacy}</a>
       <span>{lang === 'no' ? <><b>NO</b> / <a href={otherHref} lang="en">EN</a></> : <><a href={otherHref} lang="nb">NO</a> / <b>EN</b></>}</span>
     </nav>

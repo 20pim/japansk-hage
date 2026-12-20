@@ -3,91 +3,228 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import Lantern from '../components/Lantern.astro';
-import { routes, type Lang } from '../i18n';
+import { routes, url, type Lang } from '../i18n';
 import before from '../assets/photos/build-before.jpg';
 import stones from '../assets/photos/build-stones.jpg';
-import teahouseBuild from '../assets/photos/build-teahouse.jpg';
+import teahouseFrame from '../assets/photos/build-teahouse-frame.jpg';
+import teaRoom from '../assets/photos/tea-room.jpg';
+import waitingBuild from '../assets/photos/build-teahouse.jpg';
+import waitingFrame from '../assets/photos/build-waiting-frame.jpg';
+import waitingDone from '../assets/photos/waiting-house.jpg';
+import mapleLantern from '../assets/photos/maple-lantern.jpg';
+import bridgeCherry from '../assets/photos/bridge-cherry.jpg';
+import wisteria from '../assets/photos/wisteria.jpg';
+import koi from '../assets/photos/koi.jpg';
 import teahouse from '../assets/photos/teahouse.jpg';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 
-// TEKST OM FAMILIEN: fyll gjerne inn mer historie her (når startet dere, hvorfor Japan, osv.).
+// Teksten bygger på Lisbeths egne blogginnlegg fra 2017 til 2026 (lenket under hvert kapittel).
+const b = (slug: string) => url(`/blogg/${slug}/`);
+
 const c = {
   no: {
     title: 'Vår historie',
-    description: 'Den japanske hagen på Nesodden er bygget for hånd av familien, stein for stein.',
+    description: 'Fra granskog og villnis til japansk tehage: historien om hvordan hagen på Nesodden ble bygget, stein for stein.',
     eyebrow: 'Vår historie',
     h1: 'En hage lagt stein for stein',
-    lead: 'Der det i dag er mosedal og dam, var det en gang berg og steinrøys. Familien har bygget hagen selv, stein for stein.',
-    steps: [
-      { img: before, alt: 'Skråningen før arbeidet startet, med kratt og løv', cap: 'Før: kratt og steinrøys i skråningen.' },
-      { img: stones, alt: 'Stein og forskaling på berget', cap: 'Underveis: stein for stein, på bart berg.' },
-      { img: teahouseBuild, alt: 'Tehuset bygges', cap: 'Tehuset tar form.' },
-      { img: teahouse, alt: 'Det ferdige tehuset ved dammen', cap: 'I dag: tehuset ved dammen.' },
+    lead: 'Der det i dag er mosedal og dam, var det en gang tett granskog, berg og steinrøys. Vi har bygget hagen selv, felt for felt, i mer enn ti år.',
+    readMore: 'Les blogginnlegget',
+    chapters: [
+      {
+        year: '2016–2017', h: 'Det begynte rundt huset',
+        p: [
+          'Noe av det første vi gjorde da vi flyttet hit, var å rive deler av terrassen på kjøkkensiden. Stein på stein ble valgt ut med omhu og lagt. Hver stein har sin egen «personlighet». Steinene er symbol for fjell og er ryggraden i en japansk hage.',
+          'På nordsiden av terrassen fikk jeg min første lille japanske hage, rett utenfor stuevinduet. I forhagen kjørte vi en stor stein på plass med gravemaskin, og en liten dam i en støpt krukke ble raskt oppdaget av rådyrene.',
+          'Mot Oslofjorden ligger vesthagen. Der fjernet vi plen, gjerde og staudebed. Det eneste vi beholdt fra den gamle hagen, var en forsømt japansk blodlønn. Her ligger også «skilpaddehagen», med en stein som minner meg om min mor.',
+        ],
+        imgs: [[stones, 'Stein og forskaling på berget']],
+        links: [['2017/01/kjkkenhagen-blir-til', '«Kjøkkenhagen» blir til'], ['2017/02/vesthagen', 'Vesthagen']],
+      },
+      {
+        year: '2017–2019', h: 'Fra granskog og villnis til tehage',
+        p: [
+          'Nedenfor huset lå et område på omtrent 1000 kvadratmeter med tett skog og villnis. Det ligger i en liten dal, og nettopp det gir ro rundt det som skulle bli tehagen.',
+          'Det første treet vi plantet, var en japansk viftelønn ved inngangen til det som skulle bli tehuset. Lærdommen fra ikebana har jeg tatt med inn i hagearbeidet: Detaljene er like viktige som helheten.',
+          'Inspirert av de stille mosehagene i Kyoto gjorde vi et fuktig, nordvendt villnis om til en mosedal. Så kom roen.',
+        ],
+        imgs: [[before, 'Skråningen før arbeidet startet, med kratt og løv'], [mapleLantern, 'Mosedalen i dag, med lønn og steinlykt']],
+        links: [['2019/06/hagen-som-kunst', 'Hagen som kunst'], ['2019/10/normal-0-21-false-false-false-no-bok-x', 'Fra villnis til mose-dal']],
+      },
+      {
+        year: '2019–2021', h: 'Tehuset blir til',
+        p: [
+          'Sommeren 2019 reiste vi tehuset. Da taket kom på, holdt vi kranselag, med en furugrein på mønet og et rødt bånd for lykke og hell: en norsk tradisjon med en japansk vri. Cedertre til taket fikk vi hjelp til å skaffe i Danmark, og tatamimatter og shoji-skyvedører kom fra Hamburg.',
+          'I 2021 ble terommet ferdig. Scrollen i tokonomaen har fire tegn: Wa (harmoni), Kei (respekt), Sei (renhet) og Jaku (ro).',
+        ],
+        imgs: [[teahouseFrame, 'Reisverket tar form'], [teaRoom, 'Terommet med scroll og chabana i tokonomaen']],
+        links: [['2019/08/kranselag-tehuset-blir-til', 'Kranselag: Tehuset blir til!'], ['2021/08/koma-small-tea-room', 'Koma, small tea room']],
+      },
+      {
+        year: '2020–2021', h: 'Bro, blåregn og vann',
+        p: [
+          'Våren 2020 bygget vi trappen ned i dalen og gravde ut vannløpet, flere tonn med jord. Jeg fikk endelig kjøpt blåregn, min yndlingsblomst, og pergolaen kom opp så den hadde noe å klatre i. 4. august 2020 åpnet vi den japanske broen.',
+          'I 2021 plantet vi iris nedover skråningen som en blå «elv», kantet med skifer. Om høsten ble dammen i tehagen endelig ferdig, med den store steinen midt i vannet.',
+        ],
+        imgs: [[bridgeCherry, 'Den japanske broen under kirsebærtreet'], [wisteria, 'Blåregn']],
+        links: [['2020/08/en-gave-fra-gud', 'En «gave fra Gud»'], ['2021/10/fokus-pa-vann-endelig-dam-i-tehagen', 'Fokus på vann (endelig dam i tehagen!)']],
+      },
+      {
+        year: '2022', h: 'Porten, ventehuset og fiskene',
+        p: [
+          'I 2022 ble porten inn til tehagen ferdig, og gjerdet rundt kom på plass. Endelig fikk vi også ventehuset: et sted der gjestene sitter, venter og roer helt ned før teseremonien.',
+          'Om våren kom de japanske karpene til dammen. De har blitt helt tamme og spiser av hånden, og om vinteren bor de i en egen «inne-dam».',
+        ],
+        imgs: [[waitingFrame, 'Ventehuset tar form'], [waitingBuild, 'Ventehuset tar form'], [waitingDone, 'Det ferdige ventehuset'], [koi, 'Koi i dammen']],
+        links: [['2022/11/porten-er-ferdig-fisken-er-inne-og', 'Porten er ferdig, fisken er inne og høsten er her']],
+      },
+      {
+        year: 'I dag', h: 'En hage å dele',
+        p: [
+          'Hagen er fortsatt i arbeid, slik en japansk hage alltid er. Nå tar vi imot små grupper til hagevandring med foredrag, teseremoni og servering.',
+          'Det er en glede å få dele den japanske hagen vår med flere, slik at flere kan få inspirasjon til nye hageprosjekter.',
+        ],
+        imgs: [[teahouse, 'Tehuset ved dammen i dag']],
+        links: [['2026/09/hagevandring-og-skogbading', 'Hagevandring og skogbading']],
+      },
     ],
-    ikebanaH: 'Ikebana og Japan',
-    ikebanaP: [
-      'Hagen henger tett sammen med ikebana, den japanske blomsterkunsten. Ved siden av hagevandringene holdes det ikebanakurs gjennom året, og det holdes demonstrasjoner og foredrag om ikebana.',
-      'Det er en glede å få dele den japanske hagen vår med flere, slik at flere kan få inspirasjon til nye hageprosjekter.',
-    ],
-    blog: 'Les mer på bloggen',
-    cta: 'Be om et besøk',
+    quote: '«Om alle hadde en hage å stelle med, ville verden endelig fått leve i fred.»',
+    quoteBy: 'John B. Nichols, sitert på bloggen',
+    cta: 'Planlegg besøket',
+    ikebana: 'Les om Lisbeth og ikebana',
   },
   en: {
     title: 'Our Story',
-    description: 'The Japanese garden at Nesodden has been built by hand by the family, stone by stone.',
+    description: 'From spruce forest and wilderness to a Japanese tea garden: the story of how the garden in Nesodden was built, stone by stone.',
     eyebrow: 'Our Story',
     h1: 'A garden laid stone by stone',
-    lead: 'Where there is now a moss valley and a pond, there was once bare rock and scree. The family has built the garden themselves, stone by stone.',
-    steps: [
-      { img: before, alt: 'The slope before work began, overgrown with scrub', cap: 'Before: scrub and scree on the slope.' },
-      { img: stones, alt: 'Stones and timber frames on the bare rock', cap: 'Along the way: stone by stone, on bare rock.' },
-      { img: teahouseBuild, alt: 'The tea house being built', cap: 'The tea house takes shape.' },
-      { img: teahouse, alt: 'The finished tea house by the pond', cap: 'Today: the tea house by the pond.' },
+    lead: 'Where there is now a moss valley and a pond, there was once dense spruce forest, bare rock and scree. We have built the garden ourselves, one area at a time, for more than ten years.',
+    readMore: 'Read the blog post (Norwegian)',
+    chapters: [
+      {
+        year: '2016–2017', h: 'It began around the house',
+        p: [
+          'One of the first things we did when we moved here was to take up part of the terrace by the kitchen. Stone by stone was carefully chosen and laid. Every stone has its own "personality". Stones symbolise mountains and are the backbone of a Japanese garden.',
+          'On the north side of the terrace I made my first small Japanese garden, right outside the living room window. In the front garden we brought in a large stone with an excavator, and a small pond in a cast jar was soon discovered by the deer.',
+          'Facing the Oslofjord is the west garden. There we removed the lawn, fence and flower beds. The only thing we kept from the old garden was a neglected Japanese maple. This is also where the "turtle garden" lies, with a stone that reminds me of my mother.',
+        ],
+        imgs: [[stones, 'Stones and timber frames on the bare rock']],
+        links: [['2017/01/kjkkenhagen-blir-til', 'The kitchen garden'], ['2017/02/vesthagen', 'The west garden']],
+      },
+      {
+        year: '2017–2019', h: 'From forest to tea garden',
+        p: [
+          'Below the house lay an area of about 1,000 square metres of dense forest and wilderness. It sits in a small valley, and that is exactly what gives the tea garden its calm.',
+          'The first tree we planted was a Japanese maple at the entrance to what would become the tea house. I have brought the lessons of ikebana into the garden work: the details matter as much as the whole.',
+          'Inspired by the quiet moss gardens of Kyoto, we turned a damp, north-facing wilderness into a moss valley. And then came the calm.',
+        ],
+        imgs: [[before, 'The slope before work began, overgrown with scrub'], [mapleLantern, 'The moss valley today, with maple and stone lantern']],
+        links: [['2019/06/hagen-som-kunst', 'The garden as art'], ['2019/10/normal-0-21-false-false-false-no-bok-x', 'From wilderness to moss valley']],
+      },
+      {
+        year: '2019–2021', h: 'The tea house takes shape',
+        p: [
+          'In summer 2019 we raised the tea house. When the roof went on, we held a topping-out party, with a pine branch on the ridge and a red ribbon for good luck: a Norwegian tradition with a Japanese twist. We had help finding cedar for the roof in Denmark, and tatami mats and shoji sliding doors came from Hamburg.',
+          'In 2021 the tea room was finished. The scroll in the tokonoma carries four characters: Wa (harmony), Kei (respect), Sei (purity) and Jaku (tranquillity).',
+        ],
+        imgs: [[teahouseFrame, 'The frame takes shape'], [teaRoom, 'The tea room with a scroll and chabana in the tokonoma']],
+        links: [['2019/08/kranselag-tehuset-blir-til', 'Topping out: the tea house is born'], ['2021/08/koma-small-tea-room', 'Koma, small tea room']],
+      },
+      {
+        year: '2020–2021', h: 'Bridge, wisteria and water',
+        p: [
+          'In spring 2020 we built the steps down into the valley and dug out the watercourse, several tonnes of soil. I finally bought a wisteria, my favourite flower, and the pergola went up so it had something to climb. On 4 August 2020 we opened the Japanese bridge.',
+          'In 2021 we planted irises down the slope as a blue "river", edged with slate. That autumn the pond in the tea garden was finally finished, with the large stone in the middle of the water.',
+        ],
+        imgs: [[bridgeCherry, 'The Japanese bridge under the cherry tree'], [wisteria, 'Wisteria']],
+        links: [['2020/08/en-gave-fra-gud', 'A gift from God'], ['2021/10/fokus-pa-vann-endelig-dam-i-tehagen', 'Focus on water']],
+      },
+      {
+        year: '2022', h: 'The gate, the waiting house and the fish',
+        p: [
+          'In 2022 the gate into the tea garden was finished and the fence around it went up. At last we also had the waiting house: a place where guests sit, wait and quieten their minds before the tea ceremony.',
+          'In spring the Japanese carp arrived in the pond. They have become completely tame and eat from your hand, and in winter they live in their own indoor pond.',
+        ],
+        imgs: [[waitingFrame, 'The waiting house takes shape'], [waitingBuild, 'The waiting house takes shape'], [waitingDone, 'The finished waiting house'], [koi, 'Koi in the pond']],
+        links: [['2022/11/porten-er-ferdig-fisken-er-inne-og', 'The gate is finished, the fish are in']],
+      },
+      {
+        year: 'Today', h: 'A garden to share',
+        p: [
+          'The garden is still a work in progress, as a Japanese garden always is. Now we welcome small groups for garden walks with a talk, tea ceremony and food.',
+          'It is a joy to share our Japanese garden with others, so that more people can find inspiration for their own garden projects.',
+        ],
+        imgs: [[teahouse, 'The tea house by the pond today']],
+        links: [['2026/09/hagevandring-og-skogbading', 'Garden walks and forest bathing']],
+      },
     ],
-    ikebanaH: 'Ikebana and Japan',
-    ikebanaP: [
-      'The garden is closely tied to ikebana, the Japanese art of flower arranging. Alongside the garden walks, ikebana classes are held throughout the year, as well as demonstrations and talks.',
-      'It is a joy to share our Japanese garden with others, so that more people can find inspiration for their own garden projects.',
-    ],
-    blog: 'Read more on the blog',
-    cta: 'Request a visit',
+    quote: '"If everyone had a garden to tend, the world would finally live in peace."',
+    quoteBy: 'John B. Nichols, quoted on the blog',
+    cta: 'Plan your visit',
+    ikebana: 'About Lisbeth and ikebana',
   },
 }[lang];
 ---
 <Base lang={lang} title={c.title} description={c.description} route="story">
   <PageIntro eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
 
-  <section class="wrap timeline">
-    {c.steps.map((s) => (
-      <figure class="reveal">
-        <div class="print"><Image src={s.img} alt={s.alt} quality={72} widths={[500, 900]} sizes="(max-width: 700px) 92vw, 45vw" /></div>
-        <figcaption>{s.cap}</figcaption>
-      </figure>
+  <div class="chapters">
+    {c.chapters.map((ch, i) => (
+      <section class:list={['chapter wrap reveal', { flip: i % 2 === 1 }]}>
+        <div class="text">
+          <p class="year">{ch.year}</p>
+          <h2 class="h2">{ch.h}</h2>
+          {ch.p.map((p) => <p>{p}</p>)}
+          <ul class="refs">
+            {ch.links.map(([slug, label]) => <li><a href={b(slug)} lang={lang === 'en' ? 'nb' : undefined}>{label}</a></li>)}
+          </ul>
+        </div>
+        <div class:list={['photos', `n${ch.imgs.length}`]}>
+          {ch.imgs.map(([img, alt]) => (
+            <figure>
+              <div class="print"><Image src={img} alt={alt} quality={72} widths={[400, 700, 1000]} sizes="(max-width: 900px) 92vw, 40vw" /></div>
+              <figcaption>{alt}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
     ))}
-  </section>
+  </div>
 
   <section class="section">
-    <div class="wrap-narrow ikebana reveal">
+    <div class="wrap-narrow center reveal">
       <Lantern class="story-lantern" />
-      <h2 class="h2">{c.ikebanaH}</h2>
-      {c.ikebanaP.map((p) => <p class="lead">{p}</p>)}
+      <blockquote>{c.quote}<footer class="small muted">{c.quoteBy}</footer></blockquote>
       <p class="actions">
-        <a class="btn btn-maple" href={routes.book[lang]}>{c.cta}</a>
-        <a class="link" href={routes.blog[lang]}>{c.blog}</a>
+        <a class="btn btn-maple" href={routes.visit[lang]}>{c.cta}</a>
+        <a class="link" href={routes.ikebana[lang]}>{c.ikebana}</a>
       </p>
     </div>
   </section>
 </Base>
 
 <style>
-  .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; padding-bottom: 20px; }
-  .timeline figure { margin: 0; }
-  .timeline :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-  .timeline figcaption { margin-top: 14px; font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--ink-soft); }
-  .ikebana { text-align: center; }
-  .ikebana :global(.story-lantern) { width: 70px; height: 108px; margin: 0 auto 24px; }
-  .ikebana h2 { margin-bottom: 24px; }
-  .actions { display: flex; gap: 28px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 36px; }
+  .chapters { display: grid; gap: clamp(72px, 10vw, 130px); padding-bottom: 40px; }
+  .chapter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 88px); align-items: start; }
+  .chapter.flip .text { order: 2; }
+  .year { font-family: var(--serif); font-size: 22px; color: var(--bronze); margin: 0 0 8px; }
+  .text h2 { margin-bottom: 22px; }
+  .text p { max-width: 560px; }
+  .refs { list-style: none; padding: 0; margin: 22px 0 0; font-size: 14px; }
+  .refs li { margin-bottom: 6px; }
+  .refs a { border-bottom: 1px solid var(--stone); }
+  .refs a::before { content: '→ '; color: var(--maple); }
+  .photos { display: grid; gap: 20px; }
+  .photos.n2 { grid-template-columns: 1fr 1fr; }
+  .photos.n4 { grid-template-columns: 1fr 1fr; }
+  .photos figure { margin: 0; }
+  .photos :global(img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  .photos.n1 :global(img) { aspect-ratio: 4 / 5; }
+  .photos figcaption { margin-top: 10px; font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--ink-soft); }
+  @media (max-width: 900px) { .chapter { grid-template-columns: 1fr; } .chapter.flip .text { order: 0; } }
+  .center :global(.story-lantern) { width: 70px; height: 108px; margin: 0 auto 24px; }
+  blockquote { margin: 0 auto; font-family: var(--serif); font-size: clamp(26px, 3vw, 34px); line-height: 1.3; max-width: 640px; }
+  blockquote footer { font-family: var(--sans); margin-top: 14px; }
+  .actions { display: flex; gap: 28px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 40px; }
 </style>

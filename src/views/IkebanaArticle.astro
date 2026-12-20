@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Maple from '../components/Maple.astro';
+import { routes } from '../i18n';
+import { ikebanaHtml, ikebanaPost, type IkebanaKey } from '../lib/ikebana';
+
+interface Props { k: IkebanaKey; }
+const { k } = Astro.props;
+const post = ikebanaPost(k)!;
+---
+<Base lang="no" title={post.title} description={post.excerpt} route="ikebana" altHref={routes.ikebana.en} image={post.image ?? undefined}>
+  <article class="post">
+    <header class="wrap-narrow post-head">
+      <p class="eyebrow"><a href={routes.ikebana.no}>Ikebana</a></p>
+      <h1 class="h1">{post.title}</h1>
+    </header>
+    <div class="wrap-narrow post-body" set:html={ikebanaHtml(k)} />
+    <footer class="wrap-narrow post-foot">
+      <Maple class="post-maple" />
+      <p><a class="link" href={routes.ikebana.no}>Tilbake til Ikebana</a></p>
+    </footer>
+  </article>
+</Base>
+<style>
+  .post-head { padding-top: clamp(64px, 8vw, 110px); padding-bottom: 40px; }
+  .post-head h1 { font-size: clamp(40px, 5.4vw, 68px); }
+  .post-body { font-size: 18px; line-height: 1.75; }
+  .post-body :global(img) { margin: 32px auto; max-height: 80vh; width: auto; border: 1px solid var(--ink); padding: 8px; background: var(--paper); }
+  .post-body :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+  .post-body :global(h2), .post-body :global(h3) { margin: 40px 0 16px; font-size: 32px; }
+  .post-foot { padding-top: 40px; padding-bottom: 120px; }
+  .post-foot :global(.post-maple) { width: 220px; margin: 0 0 24px auto; opacity: .9; }
+</style>

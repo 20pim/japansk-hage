@@ -12,8 +12,9 @@ import lily from '../assets/photos/lily.jpg';
 import goldfish from '../assets/photos/goldfish.jpg';
 import cherrySky from '../assets/photos/cherry-sky.jpg';
 import teahouse from '../assets/photos/teahouse.jpg';
+import teaRoom from '../assets/photos/tea-room.jpg';
 
-export const P = { mapleSun, bridgeCherry, mapleLantern, tsukubai, koi, mapleRock, rhodo, wisteria, pineBench, bridgeAutumn, lily, goldfish, cherrySky, teahouse };
+export const P = { mapleSun, bridgeCherry, mapleLantern, tsukubai, koi, mapleRock, rhodo, wisteria, pineBench, bridgeAutumn, lily, goldfish, cherrySky, teahouse, teaRoom };
 
 const s = (src: ImageMetadata, no: string, en: string) => ({ src, alt: { no, en } });
 
@@ -28,5 +29,4 @@ export const gardenSlides = [
   s(rhodo, 'Rododendron i blomst', 'Rhododendron in bloom'),
   s(wisteria, 'Hvit blåregn', 'White wisteria'),
   s(pineBench, 'Benk under den gamle furua', 'A bench beneath the old pine'),
-  s(bridgeAutumn, 'Broen og benken om høsten', 'The bridge and bench in autumn'),
 ];

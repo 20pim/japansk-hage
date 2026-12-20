@@ -8,6 +8,7 @@ import { routes, type Lang } from '../i18n';
 import { posts } from '../lib/blog';
 import { gardenSlides } from '../lib/photos';
 import teahouse from '../assets/photos/teahouse.jpg';
+import mapleSun from '../assets/photos/maple-sun.jpg';
 import buildStones from '../assets/photos/build-stones.jpg';
 
 interface Props { lang: Lang; }
@@ -18,9 +19,10 @@ const c = {
     title: 'Et lite stykke Japan',
     description: 'En privat japansk hage på Nesodden, bygget for hånd av familien. Hagevandring, servering og teseremoni etter avtale.',
     heroAlt: 'Tehuset med japansk lønn ved dammen',
+    heroAlt2: 'Kveldssol gjennom japansk lønn over trappesteiner',
     h1: 'Et lite stykke Japan',
     sub: 'En japansk hage på Nesodden.',
-    cta1: 'Utforsk hagen', cta2: 'Planlegg besøket',
+    cta1: 'Planlegg besøket', cta2: 'Vår historie',
     introH: 'Et sted å stoppe opp.',
     intro: 'Å vandre i en japansk hage er som å vandre inn i en annen verden. Langs stiene møter du lykter, et fossefall, en japansk buet bro, en dam og et tehus. Her blir du invitert til stillhet og refleksjon.',
     list: 'Japansk lønn · frodig mose · bregner · blåregn · rododendron · steinlykter · fossefall · japansk buet bro · dam · tehus · hundre år gamle kirsebærtrær · den store, gamle furua',
@@ -38,9 +40,10 @@ const c = {
     title: 'A little piece of Japan',
     description: 'A private Japanese garden at Nesodden, built by hand by the family. Garden walks, food and tea ceremony by arrangement.',
     heroAlt: 'The tea house with a Japanese maple by the pond',
+    heroAlt2: 'Evening sun through a Japanese maple above stepping stones',
     h1: 'A little piece of Japan',
     sub: 'A Japanese garden at Nesodden.',
-    cta1: 'Explore the garden', cta2: 'Plan your visit',
+    cta1: 'Plan your visit', cta2: 'Our story',
     introH: 'A place to pause.',
     intro: 'Walking through a Japanese garden is like walking into another world. Along the paths you will find lanterns, a waterfall, an arched Japanese bridge, a pond and a tea house. Here you are invited to stillness and reflection.',
     list: 'Japanese maple · lush moss · ferns · wisteria · rhododendron · stone lanterns · waterfall · arched Japanese bridge · pond · tea house · hundred-year-old cherry trees · the great old pine',
@@ -59,14 +62,17 @@ const latest = posts.slice(0, 9);
 ---
 <Base lang={lang} title={c.title} description={c.description} route="home" overlay image={teahouse.src}>
   <section class="hero">
-    <Image src={teahouse} alt={c.heroAlt} class="hero-img" quality={72} widths={[800, 1200, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <div class="hero-photos">
+      <Image src={mapleSun} alt={c.heroAlt2} class="hero-img hero-side" quality={72} widths={[600, 1000]} sizes="50vw" loading="eager" />
+      <Image src={teahouse} alt={c.heroAlt} class="hero-img hero-main" quality={72} widths={[800, 1200, 1600]} sizes="(min-width: 1000px) 50vw, 100vw" loading="eager" fetchpriority="high" />
+    </div>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-text rise">
       <h1 class="h1">{c.h1}</h1>
       <p class="hero-sub">{c.sub}</p>
       <div class="hero-ctas">
-        <a class="btn btn-light" href={routes.garden[lang]}>{c.cta1}</a>
-        <a class="btn btn-ghost-light" href={routes.visit[lang]}>{c.cta2}</a>
+        <a class="btn btn-light" href={routes.visit[lang]}>{c.cta1}</a>
+        <a class="btn btn-ghost-light" href={routes.story[lang]}>{c.cta2}</a>
       </div>
     </div>
   </section>
@@ -115,8 +121,16 @@ const latest = posts.slice(0, 9);
 </Base>
 
 <style>
-  .hero { position: relative; height: min(100svh, 900px); min-height: 560px; overflow: hidden; color: var(--ivory); }
-  .hero :global(.hero-img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+  .hero { position: relative; height: min(100svh, 860px); min-height: 560px; overflow: hidden; color: var(--ivory); }
+  /* Bildene er stående: på brede skjermer vises to bilder side om side, så de ikke blir for mye forstørret. */
+  .hero-photos { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr; }
+  .hero :global(.hero-img) { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+  .hero :global(.hero-main) { object-position: center 20%; }
+  .hero :global(.hero-side) { display: none; object-position: center 30%; }
+  @media (min-width: 1000px) {
+    .hero-photos { grid-template-columns: 1fr 1fr; }
+    .hero :global(.hero-side) { display: block; }
+  }
   .hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(36,41,35,.55) 0%, rgba(36,41,35,0) 24%, rgba(36,41,35,0) 45%, rgba(36,41,35,.72) 100%); }
   .hero-text { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(48px, 9vh, 88px); max-width: 680px; }
   .hero h1 { margin-bottom: 14px; }

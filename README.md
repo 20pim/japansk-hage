@@ -2,7 +2,7 @@
 
 The website for the private Japanese garden at Nesodden, in Norwegian (default) and English.
 
-- **Pages:** Home, The Garden, Our Story, Plan Your Visit, Book a Visit, Ikebana blog, Privacy. Norwegian at `/`, English under `/en/`.
+- **Pages:** Home, Our Story, Ikebana (with gallery, courses, Zen and Japanese touch sub-pages), Ikebana blog (search, categories, sorting), Plan Your Visit (with the booking form), Privacy. Norwegian at `/`, English under `/en/`.
 - **Built with** [Astro](https://astro.build) as a static site. Photos are optimised at build time.
 - **Booking form** is sent to [Formspree](https://formspree.io), a form service that emails each request to `lisbeth@ikebana.no`, filters spam and validates on its server. The form also has a hidden honeypot field and a minimum fill-in time. No private keys are in the website code; the Formspree form address is public by design.
 - **Blog** is recreated from the public Blogger feed of www.ikebana.no, so no Blogger login is needed. A GitHub Action (`.github/workflows/import-blog.yml`) fetches all posts every night and saves them in `src/data/posts.json`. Post images are still loaded from Blogger's image servers.

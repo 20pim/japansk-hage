@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
-import BookingCard from '../components/BookingCard.astro';
+import BookingForm from '../components/BookingForm.astro';
 import { routes, facts, CONTACT_EMAIL, type Lang } from '../i18n';
 import { P } from '../lib/photos';
 
@@ -12,10 +12,18 @@ const { lang } = Astro.props;
 const c = {
   no: {
     title: 'Planlegg besøket',
-    description: 'Praktisk informasjon om hagevandring i den japanske hagen på Nesodden: sesong, priser, gruppestørrelse og hvordan du bestiller.',
+    description: 'Hagevandring eller teseremoni i den japanske hagen på Nesodden: sesong, priser, gruppestørrelse og forespørsel om besøk.',
     eyebrow: 'Planlegg besøket',
     h1: 'Velkommen, etter avtale',
     lead: `Hagen er en privat hage. Vi tar imot besøk ${facts.season.no}, og alle besøk avtales på forhånd.`,
+    typesH: 'To måter å besøke hagen på',
+    typesP: 'Et foredrag om japanske hager er alltid en del av besøket. Deretter velger dere enten hagevandring eller teseremoni.',
+    types: [
+      { h: 'Hagevandring med foredrag', price: `kr ${facts.priceWalk} per person`, p: 'Etter foredraget vandrer vi sammen gjennom hagen, i små grupper på rundt fem, og ser mosedalen, broen, tehuset, fossefallet og dammen.' },
+      { h: 'Teseremoni med foredrag', price: 'Etter avtale', p: 'I stedet for hagevandringen blir dere med inn i tehuset til en japansk teseremoni (chado). Antall gjester og pris avtales på forhånd.' },
+    ],
+    food: `Servering: sushi og japansk grønn te, kr ${facts.priceFood} per person. Vi spiser før vandringen.`,
+    teaAlt: 'Terommet i tehuset, med rulleskriftet Wa Kei Sei Jaku og en enkel blomsteroppsats',
     facts: [
       ['Sesong', `Fra midten av mai til og med september.`],
       ['Etter avtale', 'Det er ingen faste åpningstider. Send en forespørsel, så finner vi en dag som passer.'],
@@ -24,10 +32,10 @@ const c = {
     ],
     howH: 'Slik foregår besøket',
     how: [
-      'Besøket starter med en liten introduksjon om japanske hager.',
-      'Ønsker dere servering, spiser vi før vandringen.',
-      'Så vandrer vi gjennom hagen: mosedalen, broen, tehuset, fossefallet og dammen, og opp til platået med utsikt.',
-      'Teseremoni, foredrag og skogbading kan avtales i tillegg.',
+      'Besøket starter med et foredrag om japanske hager.',
+      'Ønsker dere servering, spiser vi sushi og drikker japansk grønn te før vandringen.',
+      'Så vandrer vi gjennom hagen: mosedalen, broen, tehuset, fossefallet og dammen, og opp til platået med utsikt. Har dere valgt teseremoni, går vi i stedet inn i tehuset.',
+      'Skogbading kan avtales i tillegg.',
     ],
     goodH: 'Godt å vite',
     good: [
@@ -39,10 +47,18 @@ const c = {
   },
   en: {
     title: 'Plan Your Visit',
-    description: 'Practical information about garden walks in the Japanese garden at Nesodden: season, prices, group size and how to book.',
+    description: 'A garden walk or tea ceremony in the Japanese garden in Nesodden: season, prices, group size and how to request a visit.',
     eyebrow: 'Plan Your Visit',
     h1: 'Welcome, by arrangement',
     lead: `This is a private garden. We welcome visitors ${facts.season.en}, and every visit is arranged in advance.`,
+    typesH: 'Two ways to visit the garden',
+    typesP: 'A talk about Japanese gardens is always part of the visit. After that you choose either a garden walk or a tea ceremony.',
+    types: [
+      { h: 'Garden walk with talk', price: `NOK ${facts.priceWalk} per person`, p: 'After the talk we walk through the garden together, in small groups of about five, past the moss valley, the bridge, the tea house, the waterfall and the pond.' },
+      { h: 'Tea ceremony with talk', price: 'By arrangement', p: 'Instead of the garden walk, you join us in the tea house for a Japanese tea ceremony (chado). Number of guests and price are agreed in advance.' },
+    ],
+    food: `Food: sushi and Japanese green tea, NOK ${facts.priceFood} per person. We eat before the walk.`,
+    teaAlt: 'The tea room in the tea house, with the scroll Wa Kei Sei Jaku and a simple flower arrangement',
     facts: [
       ['Season', 'From mid-May through September.'],
       ['By arrangement', 'There are no fixed opening hours. Send a request and we will find a day that suits you.'],
@@ -51,10 +67,10 @@ const c = {
     ],
     howH: 'How a visit works',
     how: [
-      'The visit begins with a short introduction to Japanese gardens.',
-      'If you have ordered food, we eat before the walk.',
-      'Then we walk through the garden: the moss valley, the bridge, the tea house, the waterfall and the pond, and up to the plateau with its view.',
-      'A tea ceremony, talks and forest bathing can be arranged in addition.',
+      'The visit begins with a talk about Japanese gardens.',
+      'If you have ordered food, we have sushi and Japanese green tea before the walk.',
+      'Then we walk through the garden: the moss valley, the bridge, the tea house, the waterfall and the pond, and up to the plateau with its view. If you chose the tea ceremony, we go into the tea house instead.',
+      'Forest bathing can be arranged in addition.',
     ],
     goodH: 'Good to know',
     good: [
@@ -68,6 +84,18 @@ const c = {
 ---
 <Base lang={lang} title={c.title} description={c.description} route="visit">
   <PageIntro eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+
+  <section class="wrap types">
+    <div class="types-text reveal">
+      <h2 class="h2">{c.typesH}</h2>
+      <p>{c.typesP}</p>
+      <div class="type-list">
+        {c.types.map((t) => <div class="type"><h3 class="h3">{t.h}</h3><p class="price">{t.price}</p><p>{t.p}</p></div>)}
+      </div>
+      <p class="food">{c.food}</p>
+    </div>
+    <div class="types-photo reveal"><Image src={P.teaRoom} alt={c.teaAlt} quality={72} widths={[600, 1000]} sizes="(max-width: 860px) 92vw, 40vw" /></div>
+  </section>
 
   <section class="wrap facts">
     {c.facts.map(([k, v]) => <div class="fact reveal"><h2>{k}</h2><p>{v}</p></div>)}
@@ -83,10 +111,20 @@ const c = {
     </div>
   </section>
 
-  <BookingCard lang={lang} />
+  <BookingForm lang={lang} />
 </Base>
 
 <style>
+  .types { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: start; padding-bottom: clamp(48px, 7vw, 96px); }
+  .types-text .h2 { margin-bottom: 14px; }
+  .type-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 32px; margin: 28px 0 8px; border-top: 1px solid var(--ink); }
+  .type { padding: 24px 0; border-bottom: 1px solid var(--stone); }
+  .type h3 { margin: 0 0 4px; }
+  .type .price { font-family: var(--serif); font-size: 21px; color: var(--maple-dark); margin: 0 0 10px; font-variant-numeric: lining-nums; }
+  .type p:last-child { margin: 0; }
+  .food { margin-top: 24px; padding-left: 16px; border-left: 3px solid var(--moss); }
+  .types-photo :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  @media (max-width: 860px) { .types { grid-template-columns: 1fr; } }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; border-top: 1px solid var(--ink); }
   .fact { padding: 28px 28px 28px 0; border-bottom: 1px solid var(--stone); }
   .fact h2 { font-size: 26px; margin-bottom: 10px; }

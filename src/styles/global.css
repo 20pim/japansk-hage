@@ -80,7 +80,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.08; mar
 /* Bestillingskort (Tresnitt + lønn) */
 .booking-band { position: relative; overflow: hidden; background: var(--sand); }
 .booking-card { position: relative; max-width: 980px; margin: 0 auto; border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 6px; padding: clamp(96px, 10vw, 130px) clamp(24px, 5vw, 72px) clamp(40px, 5vw, 64px); display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; align-items: center; background: var(--paper); }
-.booking-maple { position: absolute; top: 150px; right: -20px; width: min(460px, 60vw); transform: rotate(34deg); transform-origin: 100% 0; pointer-events: none; z-index: 2; }
+.booking-maple { position: absolute; top: 160px; right: -20px; width: min(460px, 60vw); transform: rotate(19deg); transform-origin: 100% 0; pointer-events: none; z-index: 2; }
 @media (max-width: 720px) { .booking-maple { top: 110px; width: 260px; } }
 
 /* Bloggkort (Mose og stein) */

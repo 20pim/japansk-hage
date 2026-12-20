@@ -1,7 +1,5 @@
 ---
-import Base from '../layouts/Base.astro';
-import PageIntro from '../components/PageIntro.astro';
-import Maple from '../components/Maple.astro';
+import Maple from './Maple.astro';
 import { routes, facts, CONTACT_EMAIL, BOOKING_ENDPOINT, type Lang } from '../i18n';
 
 interface Props { lang: Lang; }
@@ -10,15 +8,16 @@ const today = new Date().toISOString().slice(0, 10);
 
 const c = {
   no: {
-    title: 'Bestill besøk',
-    description: 'Send en forespørsel om hagevandring i den japanske hagen på Nesodden.',
-    eyebrow: 'Bestill besøk',
-    h1: 'Be om et besøk',
+    title: 'Forespørsel om besøk',
+    h: 'Be om et besøk',
     lead: 'Fyll ut skjemaet, så tar vi kontakt for å bekrefte dag og tidspunkt. Forespørselen er ikke bindende.',
     name: 'Navn', email: 'E-post', phone: 'Telefon', optional: 'valgfritt',
     date: 'Ønsket dato', date2: 'Alternativ dato', people: 'Antall personer',
-    what: 'Hva ønsker dere?',
-    options: [['hagevandring', `Hagevandring (kr ${facts.priceWalk} per person)`], ['servering', `Servering (kr ${facts.priceFood} per person)`], ['teseremoni', 'Teseremoni (etter avtale)'], ['foredrag', 'Foredrag (etter avtale)'], ['skogbading', 'Skogbading (etter avtale)']],
+    what: 'Type besøk',
+    whatHelp: 'Foredraget er alltid med.',
+    types: [['hagevandring', `Hagevandring med foredrag (kr ${facts.priceWalk} per person)`], ['teseremoni', 'Teseremoni med foredrag (etter avtale)']],
+    extra: 'Tillegg',
+    extras: [['servering', `Servering: sushi og japansk grønn te (kr ${facts.priceFood} per person)`], ['skogbading', 'Skogbading (etter avtale)']],
     message: 'Melding', messageHelp: 'For eksempel anledning, allergier eller spørsmål om tilgjengelighet.',
     consent: 'Jeg godtar at opplysningene brukes til å svare på forespørselen.',
     privacy: 'Les om personvern',
@@ -27,18 +26,19 @@ const c = {
     error: 'Noe gikk galt, og forespørselen ble ikke sendt. Prøv igjen, eller send en e-post til',
     season: `Vi tar imot besøk ${facts.season.no}.`,
     hp: 'Ikke fyll ut dette feltet',
-    fallback: 'Send en e-post med ønsket dato, antall personer og hva dere ønsker, så tar vi kontakt:',
+    fallback: 'Send en e-post med ønsket dato, antall personer og type besøk til',
   },
   en: {
-    title: 'Book a Visit',
-    description: 'Send a request for a garden walk in the Japanese garden at Nesodden.',
-    eyebrow: 'Book a Visit',
-    h1: 'Request a visit',
+    title: 'Visit request',
+    h: 'Request a visit',
     lead: 'Fill in the form and we will get in touch to confirm the day and time. The request is not binding.',
     name: 'Name', email: 'Email', phone: 'Phone', optional: 'optional',
     date: 'Preferred date', date2: 'Alternative date', people: 'Number of people',
-    what: 'What would you like?',
-    options: [['hagevandring', `Garden walk (NOK ${facts.priceWalk} per person)`], ['servering', `Food (NOK ${facts.priceFood} per person)`], ['teseremoni', 'Tea ceremony (by arrangement)'], ['foredrag', 'Talk (by arrangement)'], ['skogbading', 'Forest bathing (by arrangement)']],
+    what: 'Type of visit',
+    whatHelp: 'The talk is always included.',
+    types: [['hagevandring', `Garden walk with talk (NOK ${facts.priceWalk} per person)`], ['teseremoni', 'Tea ceremony with talk (by arrangement)']],
+    extra: 'Extras',
+    extras: [['servering', `Food: sushi and Japanese green tea (NOK ${facts.priceFood} per person)`], ['skogbading', 'Forest bathing (by arrangement)']],
     message: 'Message', messageHelp: 'For example the occasion, allergies or questions about accessibility.',
     consent: 'I agree that these details are used to reply to my request.',
     privacy: 'Read about privacy',
@@ -47,14 +47,15 @@ const c = {
     error: 'Something went wrong and the request was not sent. Please try again, or email',
     season: `We welcome visitors ${facts.season.en}.`,
     hp: 'Leave this field empty',
-    fallback: 'Send us an email with your preferred date, number of people and what you would like, and we will be in touch:',
+    fallback: 'Email your preferred date, number of people and type of visit to',
   },
 }[lang];
 ---
-<Base lang={lang} title={c.title} description={c.description} route="book">
-  <PageIntro eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
-
-  <section class="wrap form-wrap">
+<section class="wrap form-wrap" id={lang === 'en' ? 'book' : 'bestill'}>
+    <div class="form-head">
+      <h2 class="h2">{c.h}</h2>
+      <p class="lead">{c.lead}</p>
+    </div>
     {BOOKING_ENDPOINT ? (
     <form class="booking-form booking-card" method="post" action={BOOKING_ENDPOINT} novalidate data-thanks={routes.thanks[lang]} data-sending={c.sending}>
       <div class="booking-maple" aria-hidden="true"><Maple /></div>
@@ -72,9 +73,13 @@ const c = {
       <div class="field"><label for="f-date">{c.date}</label><input id="f-date" name="date" type="date" min={today} required /></div>
       <div class="field"><label for="f-date2">{c.date2} <span class="opt">({c.optional})</span></label><input id="f-date2" name="date2" type="date" min={today} /></div>
 
-      <fieldset class="field wide">
-        <legend>{c.what}</legend>
-        {c.options.map(([v, l], i) => <label class="check"><input type="checkbox" name="services" value={v} checked={i === 0} /> {l}</label>)}
+      <fieldset class="field">
+        <legend>{c.what} <span class="opt">({c.whatHelp})</span></legend>
+        {c.types.map(([v, l], i) => <label class="check"><input type="radio" name="besokstype" value={v} checked={i === 0} required /> {l}</label>)}
+      </fieldset>
+      <fieldset class="field">
+        <legend>{c.extra} <span class="opt">({c.optional})</span></legend>
+        {c.extras.map(([v, l]) => <label class="check"><input type="checkbox" name="tillegg" value={v} /> {l}</label>)}
       </fieldset>
 
       <div class="field wide"><label for="f-msg">{c.message} <span class="opt">({c.optional})</span></label><textarea id="f-msg" name="message" rows="5" maxlength="3000" aria-describedby="f-msg-help"></textarea><p id="f-msg-help" class="small muted help">{c.messageHelp}</p></div>
@@ -88,13 +93,12 @@ const c = {
       <p class="wide form-error" role="alert" hidden>{c.error} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
     </form>
     ) : (
-      <div class="booking-card fallback"><p class="lead">{c.fallback} <a class="link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(c.title)}`}>{CONTACT_EMAIL}</a></p></div>
+      <p class="fallback">{c.fallback} <a class="link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(c.title)}`}>{CONTACT_EMAIL}</a>.</p>
     )}
   </section>
-</Base>
 
 <style>
-  .form-wrap { padding-bottom: clamp(80px, 10vw, 140px); position: relative; }
+  .form-wrap { padding-bottom: clamp(80px, 10vw, 140px); position: relative; scroll-margin-top: 100px; }
   .booking-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; align-items: start; max-width: 920px; overflow: visible; }
   .booking-form .booking-maple { top: -60px; right: -40px; width: min(340px, 50vw); transform: rotate(20deg); }
   .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; border: 0; padding: 0; margin: 0; }
@@ -102,7 +106,7 @@ const c = {
   label, legend { font-weight: 600; font-size: 14px; }
   legend { margin-bottom: 8px; padding: 0; }
   .opt { font-weight: 400; color: var(--ink-soft); }
-  input:not([type='checkbox']), textarea { font: 16px var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--stone); border-radius: 0; padding: 12px 14px; width: 100%; }
+  input:not([type='checkbox']):not([type='radio']), textarea { font: 16px var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--stone); border-radius: 0; padding: 12px 14px; width: 100%; }
   input:focus, textarea:focus { outline: 2px solid var(--moss); outline-offset: 0; border-color: var(--moss); }
   input:user-invalid, textarea:user-invalid { border-color: var(--maple); }
   .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; margin-bottom: 6px; }
@@ -112,7 +116,9 @@ const c = {
   .submit-row { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; }
   .submit-row p { margin: 0; }
   .form-error { color: var(--maple-dark); margin: 0; }
-  .fallback { display: block; max-width: 920px; }
+  .fallback { max-width: 920px; margin: 0; padding: 18px 24px; border-left: 3px solid var(--maple); background: var(--paper); font-size: 18px; }
+  .form-head { max-width: 920px; margin-bottom: 40px; }
+  .form-head .h2 { margin-bottom: 12px; }
   .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   @media (max-width: 640px) { .booking-form { grid-template-columns: 1fr; } }
 </style>
