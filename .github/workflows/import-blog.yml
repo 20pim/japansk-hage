@@ -1,0 +1,41 @@
+name: Importer blogg
+
+# Henter alle innlegg fra www.ikebana.no (offentlig Blogger-feed) og lagrer dem i
+# src/data/posts.json. Kjører hver natt, og kan startes for hånd under "Actions".
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+  push:
+    branches: [main]
+    paths: ['scripts/import-blogger.mjs', '.github/workflows/import-blog.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-blog
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run import:blog
+      - name: Lagre endringer
+        run: |
+          if git diff --quiet -- src/data/posts.json; then
+            echo "Ingen nye innlegg."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/posts.json
+          git commit -m "Oppdater blogginnlegg fra ikebana.no"
+          git push

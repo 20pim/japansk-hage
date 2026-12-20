@@ -1,0 +1,102 @@
+@import '@fontsource/cormorant-garamond/400.css';
+@import '@fontsource/cormorant-garamond/400-italic.css';
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+
+:root {
+  --ivory: #F5F1E8;
+  --paper: #FBF8F1;
+  --sand: #EDE7DA;
+  --card: #EAE6DA;
+  --ink: #242923;
+  --ink-soft: #4d5448;
+  --moss: #69765C;
+  --moss-dark: #4F5A45;
+  --stone: #A6A69A;
+  --maple: #A24A3A;
+  --maple-dark: #8a3d30;
+  --bronze: #8C795B;
+  --sage: #C4CBB5;
+  --serif: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+  --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pad: clamp(20px, 5vw, 72px);
+  --wrap: 1240px;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--maple); }
+:focus-visible { outline: 2px solid var(--maple); outline-offset: 3px; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.08; margin: 0; }
+.h1 { font-size: clamp(46px, 7vw, 96px); line-height: 1.02; }
+.h2 { font-size: clamp(36px, 4.4vw, 56px); }
+.h3 { font-size: clamp(26px, 2.4vw, 32px); }
+.lead { font-size: 18px; }
+.muted { color: var(--ink-soft); }
+.small { font-size: 13px; }
+.eyebrow { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--moss-dark); margin: 0 0 14px; }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
+.wrap-narrow { max-width: 760px; margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
+.section { padding-top: clamp(80px, 10vw, 140px); padding-bottom: clamp(80px, 10vw, 140px); }
+.center { text-align: center; }
+
+.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--ivory); padding: 10px 16px; z-index: 100; }
+.skip:focus { left: 8px; color: var(--ivory); }
+
+.btn { display: inline-block; padding: 15px 26px; font-weight: 600; font-size: 14px; border: 1px solid transparent; cursor: pointer; font-family: var(--sans); transition: background .3s var(--ease), color .3s var(--ease); }
+.btn-maple { background: var(--maple); color: var(--ivory); }
+.btn-maple:hover { background: var(--maple-dark); color: var(--ivory); }
+.btn-light { background: var(--ivory); color: var(--ink); }
+.btn-light:hover { background: #fff; color: var(--ink); }
+.btn-ghost-light { border-color: var(--ivory); color: var(--ivory); }
+.btn-ghost-light:hover { background: rgba(245,241,232,.14); color: var(--ivory); }
+.btn-ghost { border-color: var(--ink); color: var(--ink); }
+.btn-ghost:hover { background: var(--ink); color: var(--ivory); }
+.link { font-weight: 600; border-bottom: 1px solid currentColor; padding-bottom: 3px; }
+
+.print { background: var(--paper); padding: 12px; border: 1px solid var(--ink); box-shadow: 0 1px 0 var(--stone), 0 18px 40px -28px rgba(36,41,35,.45); }
+
+/* Prisliste (Tresnitt) */
+.prices { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 24px; font-size: 15px; }
+.prices dt { border-bottom: 1px dotted var(--stone); padding-bottom: 8px; }
+.prices dd { margin: 0; font-family: var(--serif); font-size: 22px; white-space: nowrap; font-variant-numeric: lining-nums; }
+
+/* Bestillingskort (Tresnitt + lønn) */
+.booking-band { position: relative; overflow: hidden; background: var(--sand); }
+.booking-card { position: relative; max-width: 980px; margin: 0 auto; border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 6px; padding: clamp(96px, 10vw, 130px) clamp(24px, 5vw, 72px) clamp(40px, 5vw, 64px); display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; align-items: center; background: var(--paper); }
+.booking-maple { position: absolute; top: 150px; right: -20px; width: min(460px, 60vw); transform: rotate(34deg); transform-origin: 100% 0; pointer-events: none; z-index: 2; }
+@media (max-width: 720px) { .booking-maple { top: 110px; width: 260px; } }
+
+/* Bloggkort (Mose og stein) */
+.post-card { background: var(--card); height: 100%; display: flex; flex-direction: column; transition: transform .4s var(--ease); }
+.post-card:hover { color: inherit; transform: translateY(-3px); }
+.post-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #d9d4c6; }
+.post-card .body { padding: 24px 28px 32px; }
+.post-card time { display: block; font-size: 13px; color: var(--moss-dark); margin-bottom: 4px; }
+.post-card h3 { font-weight: 500; font-size: 28px; margin-bottom: 8px; }
+.post-card p { margin: 0; font-size: 15px; }
+
+.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 1.2s ease, transform 1.2s ease; }
+.js .reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}

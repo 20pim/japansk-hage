@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import PostCard from '../components/PostCard.astro';
+import { posts } from '../lib/blog';
+import type { Lang } from '../i18n';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = {
+  no: { title: 'Ikebana blogg', description: 'Bloggen om ikebana, Japan og den japanske hagen på Nesodden.', eyebrow: 'Ikebana blogg', h: 'Blogg: mer om ikebana & hage', lead: 'Om ikebana, japansk kultur og livet i den japanske hagen.', count: (n: number) => `${n} innlegg`, empty: 'Innleggene lastes inn snart.' },
+  en: { title: 'Ikebana blog', description: 'The blog about ikebana, Japan and the Japanese garden at Nesodden.', eyebrow: 'Ikebana blog', h: 'Blog: more on ikebana & gardens', lead: 'About ikebana, Japanese culture and life in the Japanese garden. The posts are written in Norwegian.', count: (n: number) => `${n} posts`, empty: 'Posts are on their way.' },
+}[lang];
+const years = [...new Set(posts.map((p) => p.published.slice(0, 4)))];
+---
+<Base lang={lang} title={c.title} description={c.description} route="blog">
+  <PageIntro eyebrow={c.eyebrow} title={c.h} lead={c.lead}>
+    {years.length > 0 && (
+      <nav class="years" aria-label="År">
+        <span class="muted small">{c.count(posts.length)}</span>
+        {years.map((y) => <a href={`#y${y}`}>{y}</a>)}
+      </nav>
+    )}
+  </PageIntro>
+  <div class="wrap" style="padding-bottom: 120px">
+    {posts.length === 0 && <p>{c.empty}</p>}
+    {years.map((y) => (
+      <section id={`y${y}`} class="year">
+        <h2 class="h2">{y}</h2>
+        <div class="grid">{posts.filter((p) => p.published.startsWith(y)).map((p) => <PostCard post={p} lang={lang} />)}</div>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .years { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; margin-top: 32px; }
+  .years a { font-weight: 600; }
+  .year { padding-top: 48px; scroll-margin-top: 24px; }
+  .year h2 { margin-bottom: 28px; border-bottom: 1px solid var(--stone); padding-bottom: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+</style>

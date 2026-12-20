@@ -1,0 +1,17 @@
+---
+import { formatDate, postHref, type Post } from '../lib/blog';
+import type { Lang } from '../i18n';
+interface Props { post: Post; lang: Lang; }
+const { post, lang } = Astro.props;
+---
+<a class="post-card" href={postHref(post)} lang={lang === 'en' ? 'nb' : undefined}>
+  {post.image ? <img src={post.image} alt="" loading="lazy" decoding="async" width="960" height="600" referrerpolicy="no-referrer" /> : <div class="noimg" aria-hidden="true"></div>}
+  <div class="body">
+    <time datetime={post.published}>{formatDate(post.published, lang)}</time>
+    <h3>{post.title}</h3>
+    <p>{post.excerpt}</p>
+  </div>
+</a>
+<style>
+  .noimg { aspect-ratio: 16 / 10; background: var(--sage); }
+</style>

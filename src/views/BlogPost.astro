@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Maple from '../components/Maple.astro';
+import { formatDate, postHref, posts, type Post } from '../lib/blog';
+import { routes } from '../i18n';
+interface Props { post: Post; }
+const { post } = Astro.props;
+const i = posts.findIndex((p) => p.id === post.id);
+const newer = i > 0 ? posts[i - 1] : null;
+const older = i < posts.length - 1 ? posts[i + 1] : null;
+---
+<Base lang="no" title={post.title} description={post.excerpt} route="blog" image={post.image ?? undefined}>
+  <article class="post">
+    <header class="wrap-narrow post-head">
+      <p class="eyebrow"><a href={routes.blog.no}>Ikebana blogg</a></p>
+      <h1 class="h1">{post.title}</h1>
+      <time datetime={post.published} class="muted">{formatDate(post.published, 'no')}</time>
+    </header>
+    <div class="wrap-narrow post-body" set:html={post.html} />
+    <footer class="wrap-narrow post-foot">
+      <Maple class="post-maple" />
+      <nav class="pager" aria-label="Flere innlegg">
+        {older ? <a href={postHref(older)}><span class="small muted">← Eldre</span><br />{older.title}</a> : <span></span>}
+        {newer && <a class="right" href={postHref(newer)}><span class="small muted">Nyere →</span><br />{newer.title}</a>}
+      </nav>
+      <p><a class="link" href={routes.blog.no}>Alle innlegg</a></p>
+    </footer>
+  </article>
+</Base>
+<style>
+  .post-head { padding-top: clamp(64px, 8vw, 110px); padding-bottom: 40px; }
+  .post-head h1 { font-size: clamp(40px, 5.4vw, 68px); margin-bottom: 18px; }
+  .post-body { font-size: 18px; line-height: 1.75; }
+  .post-body :global(img) { margin: 32px auto; max-height: 80vh; width: auto; border: 1px solid var(--ink); padding: 8px; background: var(--paper); }
+  .post-body :global(figure) { margin: 32px 0; }
+  .post-body :global(figure img) { margin: 0 auto; }
+  .post-body :global(figcaption) { text-align: center; font-size: 14px; color: var(--ink-soft); margin-top: 10px; }
+  .post-body :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+  .post-body :global(h2), .post-body :global(h3) { margin: 40px 0 16px; font-size: 32px; }
+  .post-body :global(iframe) { width: 100%; aspect-ratio: 16 / 9; border: 0; }
+  .post-foot { padding-top: 40px; padding-bottom: 120px; }
+  .post-foot :global(.post-maple) { width: 220px; margin: 0 0 24px auto; opacity: .9; }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; border-top: 1px solid var(--stone); border-bottom: 1px solid var(--stone); padding: 24px 0; margin-bottom: 32px; font-family: var(--serif); font-size: 22px; line-height: 1.3; }
+  .pager .right { text-align: right; }
+</style>

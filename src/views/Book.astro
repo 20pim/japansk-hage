@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Maple from '../components/Maple.astro';
+import { routes, facts, CONTACT_EMAIL, type Lang } from '../i18n';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+const today = new Date().toISOString().slice(0, 10);
+
+const c = {
+  no: {
+    title: 'Bestill besøk',
+    description: 'Send en forespørsel om hagevandring i den japanske hagen på Nesodden.',
+    eyebrow: 'Bestill besøk',
+    h1: 'Be om et besøk',
+    lead: 'Fyll ut skjemaet, så tar vi kontakt for å bekrefte dag og tidspunkt. Forespørselen er ikke bindende.',
+    name: 'Navn', email: 'E-post', phone: 'Telefon', optional: 'valgfritt',
+    date: 'Ønsket dato', date2: 'Alternativ dato', people: 'Antall personer',
+    what: 'Hva ønsker dere?',
+    options: [['hagevandring', `Hagevandring (kr ${facts.priceWalk} per person)`], ['servering', `Servering (kr ${facts.priceFood} per person)`], ['teseremoni', 'Teseremoni (etter avtale)'], ['foredrag', 'Foredrag (etter avtale)'], ['skogbading', 'Skogbading (etter avtale)']],
+    message: 'Melding', messageHelp: 'For eksempel anledning, allergier eller spørsmål om tilgjengelighet.',
+    consent: 'Jeg godtar at opplysningene brukes til å svare på forespørselen.',
+    privacy: 'Les om personvern',
+    submit: 'Send forespørsel',
+    sending: 'Sender …',
+    error: 'Noe gikk galt, og forespørselen ble ikke sendt. Prøv igjen, eller send en e-post til',
+    season: `Vi tar imot besøk ${facts.season.no}.`,
+    hp: 'Ikke fyll ut dette feltet',
+  },
+  en: {
+    title: 'Book a Visit',
+    description: 'Send a request for a garden walk in the Japanese garden at Nesodden.',
+    eyebrow: 'Book a Visit',
+    h1: 'Request a visit',
+    lead: 'Fill in the form and we will get in touch to confirm the day and time. The request is not binding.',
+    name: 'Name', email: 'Email', phone: 'Phone', optional: 'optional',
+    date: 'Preferred date', date2: 'Alternative date', people: 'Number of people',
+    what: 'What would you like?',
+    options: [['hagevandring', `Garden walk (NOK ${facts.priceWalk} per person)`], ['servering', `Food (NOK ${facts.priceFood} per person)`], ['teseremoni', 'Tea ceremony (by arrangement)'], ['foredrag', 'Talk (by arrangement)'], ['skogbading', 'Forest bathing (by arrangement)']],
+    message: 'Message', messageHelp: 'For example the occasion, allergies or questions about accessibility.',
+    consent: 'I agree that these details are used to reply to my request.',
+    privacy: 'Read about privacy',
+    submit: 'Send request',
+    sending: 'Sending …',
+    error: 'Something went wrong and the request was not sent. Please try again, or email',
+    season: `We welcome visitors ${facts.season.en}.`,
+    hp: 'Leave this field empty',
+  },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.description} route="book">
+  {siteKey && <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  <PageIntro eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+
+  <section class="wrap form-wrap">
+    <form class="booking-form booking-card" method="post" action="/api/booking" novalidate data-thanks={routes.thanks[lang]} data-sending={c.sending}>
+      <div class="booking-maple" aria-hidden="true"><Maple /></div>
+      <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="started" value="" />
+      <div class="hp" aria-hidden="true">
+        <label>{c.hp}<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <div class="field"><label for="f-name">{c.name}</label><input id="f-name" name="name" required maxlength="120" autocomplete="name" /></div>
+      <div class="field"><label for="f-email">{c.email}</label><input id="f-email" name="email" type="email" required maxlength="200" autocomplete="email" /></div>
+      <div class="field"><label for="f-phone">{c.phone} <span class="opt">({c.optional})</span></label><input id="f-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" /></div>
+      <div class="field"><label for="f-people">{c.people}</label><input id="f-people" name="people" type="number" min="1" max={facts.maxGroup} required inputmode="numeric" /></div>
+      <div class="field"><label for="f-date">{c.date}</label><input id="f-date" name="date" type="date" min={today} required /></div>
+      <div class="field"><label for="f-date2">{c.date2} <span class="opt">({c.optional})</span></label><input id="f-date2" name="date2" type="date" min={today} /></div>
+
+      <fieldset class="field wide">
+        <legend>{c.what}</legend>
+        {c.options.map(([v, l], i) => <label class="check"><input type="checkbox" name="services" value={v} checked={i === 0} /> {l}</label>)}
+      </fieldset>
+
+      <div class="field wide"><label for="f-msg">{c.message} <span class="opt">({c.optional})</span></label><textarea id="f-msg" name="message" rows="5" maxlength="3000" aria-describedby="f-msg-help"></textarea><p id="f-msg-help" class="small muted help">{c.messageHelp}</p></div>
+
+      <label class="check wide"><input type="checkbox" name="consent" value="yes" required /> <span>{c.consent} <a class="link-inline" href={routes.privacy[lang]}>{c.privacy}</a></span></label>
+
+      {siteKey && <div class="wide cf-turnstile" data-sitekey={siteKey} data-language={lang === 'no' ? 'nb' : 'en'}></div>}
+
+      <div class="wide submit-row">
+        <button class="btn btn-maple" type="submit">{c.submit}</button>
+        <p class="small muted">{c.season}</p>
+      </div>
+      <p class="wide form-error" role="alert" hidden>{c.error} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .form-wrap { padding-bottom: clamp(80px, 10vw, 140px); position: relative; }
+  .booking-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; align-items: start; max-width: 920px; overflow: visible; }
+  .booking-form .booking-maple { top: -60px; right: -40px; width: min(340px, 50vw); transform: rotate(20deg); }
+  .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; border: 0; padding: 0; margin: 0; }
+  .wide { grid-column: 1 / -1; }
+  label, legend { font-weight: 600; font-size: 14px; }
+  legend { margin-bottom: 8px; padding: 0; }
+  .opt { font-weight: 400; color: var(--ink-soft); }
+  input:not([type='checkbox']), textarea { font: 16px var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--stone); border-radius: 0; padding: 12px 14px; width: 100%; }
+  input:focus, textarea:focus { outline: 2px solid var(--moss); outline-offset: 0; border-color: var(--moss); }
+  input:user-invalid, textarea:user-invalid { border-color: var(--maple); }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; margin-bottom: 6px; }
+  .check input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--moss); flex: none; }
+  .help { margin: 0; }
+  .link-inline { text-decoration: underline; }
+  .submit-row { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; }
+  .submit-row p { margin: 0; }
+  .form-error { color: var(--maple-dark); margin: 0; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  @media (max-width: 640px) { .booking-form { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.booking-form');
+  if (form) {
+    const started = form.querySelector<HTMLInputElement>('input[name="started"]');
+    if (started) started.value = String(Date.now());
+    const err = form.querySelector<HTMLElement>('.form-error')!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = form.dataset.sending || '…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) { location.href = form.dataset.thanks!; return; }
+        throw new Error(data.error || 'failed');
+      } catch {
+        err.hidden = false;
+        (window as any).turnstile?.reset?.();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    });
+  }
+</script>

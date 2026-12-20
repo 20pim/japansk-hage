@@ -1,0 +1,131 @@
+---
+import '../styles/global.css';
+import Lantern from '../components/Lantern.astro';
+import { routes, ui, CONTACT_EMAIL, type Lang, type RouteKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  route?: RouteKey;
+  /** Lenke til samme side på det andre språket, når den ikke følger av route. */
+  altHref?: string;
+  /** Menyen ligger oppå et heltebilde (forsiden). */
+  overlay?: boolean;
+  image?: string;
+}
+const { lang, title, description, route, altHref, overlay = false, image } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'no' ? 'en' : 'no';
+const otherHref = altHref ?? (route ? routes[route][other] : routes.home[other]);
+const fullTitle = route === 'home' ? `${t.siteName} ${t.siteSuffix}` : `${title} · ${t.siteName} ${t.siteSuffix}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const navItems: RouteKey[] = ['garden', 'story', 'visit', 'blog'];
+const current = Astro.url.pathname;
+const isActive = (k: RouteKey) => current === routes[k][lang] || (k === 'blog' && current.startsWith(routes.blog.no));
+---
+<!doctype html>
+<html lang={lang === 'no' ? 'nb' : 'en'}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {route && <link rel="alternate" hreflang="nb" href={new URL(routes[route].no, Astro.site)} />}
+  {route && <link rel="alternate" hreflang="en" href={new URL(routes[route].en, Astro.site)} />}
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content={lang === 'no' ? 'nb_NO' : 'en_GB'} />
+  {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+  <meta name="theme-color" content="#F5F1E8" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#innhold">{t.skip}</a>
+  <header class:list={['site-header', { overlay }]}>
+    <a href={routes.home[lang]} class="brand">{t.siteName} <i>{t.siteSuffix}</i></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="hovedmeny"><span class="bars" aria-hidden="true"></span>{t.menu}</button>
+      <nav id="hovedmeny" class="main-nav" aria-label={t.menu}>
+        {navItems.map((k) => <a href={routes[k][lang]} aria-current={isActive(k) ? 'page' : undefined}>{t.nav[k]}</a>)}
+        <a class="nav-book" href={routes.book[lang]} aria-current={isActive('book') ? 'page' : undefined}>{t.nav.book}</a>
+        <span class="lang" aria-label={t.langLabel}>
+          {lang === 'no' ? <><b>NO</b> / <a href={otherHref} hreflang="en" lang="en">EN</a></> : <><a href={otherHref} hreflang="nb" lang="nb">NO</a> / <b>EN</b></>}
+        </span>
+      </nav>
+  </header>
+  <noscript><style>.main-nav { display: flex !important; position: static !important; }</style></noscript>
+
+  <main id="innhold">
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-brand">
+      <Lantern class="foot-lantern" />
+      <div>
+        <div class="foot-name">{t.siteName} <i>{t.siteSuffix}</i></div>
+        <div class="muted">{t.footerPlace} · <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></div>
+      </div>
+    </div>
+    <nav aria-label="Footer">
+      {navItems.map((k) => <a href={routes[k][lang]}>{t.nav[k]}</a>)}
+      <a href={routes.book[lang]}>{t.nav.book}</a>
+      <a href={routes.privacy[lang]}>{t.privacy}</a>
+      <span>{lang === 'no' ? <><b>NO</b> / <a href={otherHref} lang="en">EN</a></> : <><a href={otherHref} lang="nb">NO</a> / <b>EN</b></>}</span>
+    </nav>
+  </footer>
+
+  <script>
+    const header = document.querySelector('.site-header');
+    const toggle = document.querySelector('.menu-toggle');
+    toggle?.addEventListener('click', () => {
+      const open = header?.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(!!open));
+    });
+    // Myk inntoning av seksjoner (av når brukeren ber om redusert bevegelse).
+    const els = document.querySelectorAll('.reveal');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -10% 0px' });
+      els.forEach((el) => io.observe(el));
+    } else {
+      els.forEach((el) => el.classList.add('is-in'));
+    }
+  </script>
+</body>
+</html>
+
+<style>
+  .site-header { position: relative; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 26px var(--pad); font-size: 14px; border-bottom: 1px solid rgba(166,166,154,.5); }
+  .site-header.overlay { position: absolute; top: 0; left: 0; right: 0; color: var(--ivory); border-bottom: 0; }
+  .brand { font-family: var(--serif); font-size: 24px; letter-spacing: .02em; line-height: 1.2; }
+  .brand i { color: var(--moss); }
+  .overlay .brand i { color: #F0CF8E; }
+  .overlay .brand:hover { color: var(--ivory); }
+  @media (min-width: 981px) { .overlay .main-nav a:hover { color: var(--ivory); text-decoration: underline; text-underline-offset: 6px; } }
+  .menu-toggle { display: none; }
+  .main-nav { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; }
+  .main-nav a[aria-current='page'] { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--maple); }
+  .nav-book { border: 1px solid currentColor; padding: 10px 18px; }
+  .overlay .nav-book { border-color: rgba(245,241,232,.75); }
+  @media (max-width: 980px) {
+    .menu-toggle { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: inherit; font: 600 14px var(--sans); cursor: pointer; padding: 8px 0; }
+    .bars { width: 22px; height: 12px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; position: relative; }
+    .bars::after { content: ''; position: absolute; left: 0; right: 0; top: 4px; border-top: 1.5px solid currentColor; }
+    .main-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: flex-start; gap: 18px; padding: 28px var(--pad) 36px; background: var(--ivory); color: var(--ink); font-size: 18px; border-bottom: 1px solid var(--stone); box-shadow: 0 20px 40px -30px rgba(36,41,35,.5); }
+    .site-header.open .main-nav { display: flex; }
+    .overlay .main-nav .nav-book { border-color: var(--ink); }
+  }
+
+  .site-footer { padding: 64px var(--pad); display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: flex-end; font-size: 14px; border-top: 1px solid var(--stone); }
+  .foot-brand { display: flex; gap: 20px; align-items: flex-end; }
+  .foot-brand :global(.foot-lantern) { width: 52px; height: 80px; }
+  .foot-name { font-family: var(--serif); font-size: 24px; }
+  .foot-name i { color: var(--moss); }
+  .site-footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+</style>

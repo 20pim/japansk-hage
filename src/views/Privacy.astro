@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { CONTACT_EMAIL, type Lang } from '../i18n';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = {
+  no: {
+    title: 'Personvern', h: 'Personvern',
+    body: [
+      ['Hva vi samler inn', 'Når du sender en forespørsel om besøk, får vi navn, e-post, eventuelt telefonnummer, ønsket dato, antall personer og meldingen din.'],
+      ['Hva vi bruker det til', 'Opplysningene brukes bare til å svare på forespørselen og avtale besøket. De deles ikke med andre og brukes ikke til markedsføring.'],
+      ['Hvordan det sendes', 'Skjemaet sendes kryptert til en e-posttjeneste som videresender forespørselen til oss. Nettsiden lagrer ikke forespørselen i noen database. Vi bruker Cloudflare Turnstile for å stoppe automatisert spam.'],
+      ['Hvor lenge', 'E-posten slettes når den ikke lenger trengs for å følge opp besøket.'],
+      ['Informasjonskapsler', 'Nettsiden bruker ikke sporing eller analyseverktøy. Skrifttypene lastes fra vår egen server.'],
+      ['Dine rettigheter', `Du kan be om innsyn i, retting eller sletting av opplysningene dine ved å sende en e-post til ${CONTACT_EMAIL}.`],
+    ],
+  },
+  en: {
+    title: 'Privacy', h: 'Privacy',
+    body: [
+      ['What we collect', 'When you send a visit request, we receive your name, email, phone number if given, preferred date, number of people and your message.'],
+      ['What we use it for', 'The details are only used to reply to your request and arrange the visit. They are not shared with anyone else and are not used for marketing.'],
+      ['How it is sent', 'The form is sent encrypted to an email service that forwards the request to us. The website does not store your request in a database. We use Cloudflare Turnstile to stop automated spam.'],
+      ['How long', 'The email is deleted when it is no longer needed to follow up your visit.'],
+      ['Cookies', 'The website uses no tracking or analytics. Fonts are served from our own server.'],
+      ['Your rights', `You can ask to see, correct or delete your details by emailing ${CONTACT_EMAIL}.`],
+    ],
+  },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.title} route="privacy">
+  <PageIntro title={c.h} />
+  <section class="wrap-narrow" style="padding-bottom: 120px">
+    {c.body.map(([h, p]) => <><h2 class="h3" style="margin: 32px 0 10px">{h}</h2><p>{p}</p></>)}
+  </section>
+</Base>

@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import BookingCard from '../components/BookingCard.astro';
+import { routes, facts, CONTACT_EMAIL, type Lang } from '../i18n';
+import { P } from '../lib/photos';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+
+const c = {
+  no: {
+    title: 'Planlegg besøket',
+    description: 'Praktisk informasjon om hagevandring i den japanske hagen på Nesodden: sesong, priser, gruppestørrelse og hvordan du bestiller.',
+    eyebrow: 'Planlegg besøket',
+    h1: 'Velkommen, etter avtale',
+    lead: `Hagen er en privat hage. Vi tar imot besøk ${facts.season.no}, og alle besøk avtales på forhånd.`,
+    facts: [
+      ['Sesong', `Fra midten av mai til og med september.`],
+      ['Etter avtale', 'Det er ingen faste åpningstider. Send en forespørsel, så finner vi en dag som passer.'],
+      ['Gruppestørrelse', `Opptil ${facts.maxGroup} personer per besøk. Større grupper deles i mindre grupper under vandringen.`],
+      ['Beliggenhet', 'Nesodden, under en time fra Oslo. Adresse og veibeskrivelse får du når besøket er bekreftet.'],
+    ],
+    howH: 'Slik foregår besøket',
+    how: [
+      'Besøket starter med en liten introduksjon om japanske hager.',
+      'Ønsker dere servering, spiser vi før vandringen.',
+      'Så vandrer vi gjennom hagen: mosedalen, broen, tehuset, fossefallet og dammen, og opp til platået med utsikt.',
+      'Teseremoni, foredrag og skogbading kan avtales i tillegg.',
+    ],
+    goodH: 'Godt å vite',
+    good: [
+      'Stiene går over stein og trappetrinn, i et naturlig terreng. Ha på deg gode sko.',
+      'Har du spørsmål om tilgjengelighet, allergier eller annet, skriv det gjerne i forespørselen.',
+      `Du kan også sende en e-post direkte til ${CONTACT_EMAIL}.`,
+    ],
+    photoAlt: 'Vannbasseng og steinlykt på platået, med fjorden i bakgrunnen',
+  },
+  en: {
+    title: 'Plan Your Visit',
+    description: 'Practical information about garden walks in the Japanese garden at Nesodden: season, prices, group size and how to book.',
+    eyebrow: 'Plan Your Visit',
+    h1: 'Welcome, by arrangement',
+    lead: `This is a private garden. We welcome visitors ${facts.season.en}, and every visit is arranged in advance.`,
+    facts: [
+      ['Season', 'From mid-May through September.'],
+      ['By arrangement', 'There are no fixed opening hours. Send a request and we will find a day that suits you.'],
+      ['Group size', `Up to ${facts.maxGroup} people per visit. Larger groups are split into smaller groups during the walk.`],
+      ['Location', 'Nesodden, less than an hour from Oslo. You will receive the address and directions once your visit is confirmed.'],
+    ],
+    howH: 'How a visit works',
+    how: [
+      'The visit begins with a short introduction to Japanese gardens.',
+      'If you have ordered food, we eat before the walk.',
+      'Then we walk through the garden: the moss valley, the bridge, the tea house, the waterfall and the pond, and up to the plateau with its view.',
+      'A tea ceremony, talks and forest bathing can be arranged in addition.',
+    ],
+    goodH: 'Good to know',
+    good: [
+      'The paths cross stones and steps in natural terrain. Please wear good shoes.',
+      'If you have questions about accessibility, allergies or anything else, just mention it in your request.',
+      `You can also email us directly at ${CONTACT_EMAIL}.`,
+    ],
+    photoAlt: 'Stone water basin and lantern on the plateau, with the fjord behind',
+  },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.description} route="visit">
+  <PageIntro eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+
+  <section class="wrap facts">
+    {c.facts.map(([k, v]) => <div class="fact reveal"><h2>{k}</h2><p>{v}</p></div>)}
+  </section>
+
+  <section class="wrap how section">
+    <div class="print reveal"><Image src={P.tsukubai} alt={c.photoAlt} quality={72} widths={[600, 1000]} sizes="(max-width: 860px) 92vw, 50vw" /></div>
+    <div>
+      <h2 class="h2">{c.howH}</h2>
+      <ol class="steps">{c.how.map((s) => <li>{s}</li>)}</ol>
+      <h3 class="h3 good-h">{c.goodH}</h3>
+      <ul class="good">{c.good.map((s) => <li>{s}</li>)}</ul>
+    </div>
+  </section>
+
+  <BookingCard lang={lang} />
+</Base>
+
+<style>
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; border-top: 1px solid var(--ink); }
+  .fact { padding: 28px 28px 28px 0; border-bottom: 1px solid var(--stone); }
+  .fact h2 { font-size: 26px; margin-bottom: 10px; }
+  .fact p { margin: 0; }
+  .how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+  .how :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .how h2 { margin-bottom: 24px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 40px; }
+  .steps li { counter-increment: s; position: relative; padding: 0 0 18px 48px; }
+  .steps li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: -2px; font-family: var(--serif); font-size: 22px; color: var(--bronze); }
+  .good-h { margin-bottom: 12px; }
+  .good { padding-left: 20px; margin: 0; }
+  .good li { margin-bottom: 8px; }
+  @media (max-width: 860px) { .how { grid-template-columns: 1fr; } }
+</style>

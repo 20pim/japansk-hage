@@ -1,0 +1,62 @@
+---
+interface Props { class?: string; label?: string; ink?: string; stone?: string; moss?: string; glow?: string; }
+const { class: cls = '', label, ink = '#242923', stone = '#BDBBAE', moss = '#69765C', glow = '#E2B35E' } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 8);
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
+---
+<svg viewBox="0 0 220 340" class={cls} style="display:block" {...a11y}>
+<defs>
+<filter id={`ink-${uid}`} x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"></feDisplacementMap>
+</filter>
+<radialGradient id={`glow-${uid}`} cx="50%" cy="50%" r="50%">
+<stop offset="0" stop-color={glow} stop-opacity="0.95"></stop>
+<stop offset="1" stop-color={glow} stop-opacity="0.35"></stop>
+</radialGradient>
+</defs>
+<g filter={`url(#ink-${uid})`} stroke={ink} stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="110" cy="318" rx="98" ry="14" fill={moss} stroke-width="1.4" opacity="0.9"></ellipse>
+<path d="M28 316 q10-16 26-10 q14-14 30-4 q20-10 34 2 q18-12 34 0 q16-8 30 10" fill="none" stroke-width="1.2"></path>
+<path d="M70 288 L150 288 L170 312 Q110 322 50 312 Z" fill={stone} stroke-width="2.2"></path>
+<path d="M60 304 q20 3 38 0 M120 306 q18 2 34-2" fill="none" stroke-width="1" opacity="0.6"></path>
+<path d="M92 196 Q88 242 90 288 L130 288 Q132 242 128 196 Z" fill={stone} stroke-width="2.2"></path>
+<path d="M90 236 Q110 241 130 236" fill="none" stroke-width="1.6"></path>
+<path d="M97 206 q-2 30 0 76 M122 210 q2 28 0 70" fill="none" stroke-width="0.9" opacity="0.55"></path>
+<path d="M58 168 L162 168 L150 190 Q110 198 70 190 Z" fill={stone} stroke-width="2.2"></path>
+<path d="M66 176 L154 176" fill="none" stroke-width="1" opacity="0.6"></path>
+<rect x="72" y="104" width="76" height="64" fill={stone} stroke-width="2.2"></rect>
+<rect x="92" y="116" width="36" height="40" fill={`url(#glow-${uid})`} stroke-width="1.8"></rect>
+<path d="M110 116 L110 156 M92 136 L128 136" stroke-width="1.6" fill="none"></path>
+<path d="M76 116 L86 116 L86 156 L76 156 M144 116 L134 116 L134 156 L144 156" fill="none" stroke-width="1.2" opacity="0.7"></path>
+<path d="M96 50 L124 50 L127 58 L93 58 Z" fill={stone} stroke-width="2"></path>
+<path d="M93 58 Q70 74 34 88 Q18 93 14 84 Q22 90 30 84 L22 100 Q110 110 198 100 L190 84 Q198 90 206 84 Q202 93 186 88 Q150 74 127 58 Z" fill={stone} stroke-width="2.3"></path>
+<path d="M42 92 Q110 84 178 92" fill="none" stroke-width="1" opacity="0.6"></path>
+<path d="M60 82 q10-6 18-10 M150 76 q8 4 14 8" fill="none" stroke-width="0.9" opacity="0.5"></path>
+<path d="M110 14 Q100 26 101 36 Q102 46 110 48 Q118 46 119 36 Q120 26 110 14 Z" fill={stone} stroke-width="2"></path>
+<path d="M102 46 L118 46 L120 50 L100 50 Z" fill={stone} stroke-width="1.6"></path>
+<path d="M60 266 q2-28 -12-44 M60 266 q-8-18 -26-22 M60 266 q6-22 2-38" fill="none" stroke={moss} stroke-width="2"></path>
+<path d="M52 236 l-6 2 M50 244 l-7-1 M46 228 l-6 0 M57 240 l5-4" stroke={moss} stroke-width="1.6" fill="none"></path>
+</g>
+<g filter={`url(#ink-${uid})`} stroke="none">
+<g fill={ink} opacity="0.26">
+<path d="M118 198 Q122 242 120 288 L130 288 Q132 242 128 196 Z"></path>
+<rect x="134" y="104" width="14" height="64"></rect>
+<path d="M22 100 Q110 110 198 100 L192 90 Q150 97 110 98 Q70 97 28 90 Z"></path>
+<path d="M70 190 Q110 198 150 190 L156 178 L64 178 Z"></path>
+<path d="M140 288 L150 288 L170 312 L156 314 Z"></path>
+<path d="M110 14 Q120 26 119 36 Q118 46 110 48 Q115 34 110 14 Z"></path>
+<path d="M124 50 L127 58 L118 58 L118 50 Z"></path>
+</g>
+<g fill={moss} opacity="0.9">
+<path d="M56 82 q8-9 22-6 q6 4 -2 8 q-10 3 -20-2 Z"></path>
+<path d="M146 74 q11-1 18 8 q-9 3 -18-3 Z"></path>
+<path d="M100 60 q8-5 16 0 q-8 3 -16 0 Z"></path>
+<path d="M70 290 q12-7 26-2 q-8 6 -26 2 Z"></path>
+<path d="M88 200 q4 10 2 22 q-4-8 -2-22 Z"></path>
+</g>
+<g fill={ink} opacity="0.45">
+<circle cx="80" cy="140" r="1.2"></circle><circle cx="100" cy="230" r="1"></circle><circle cx="116" cy="262" r="1.3"></circle><circle cx="64" cy="94" r="1"></circle><circle cx="150" cy="94" r="1.1"></circle><circle cx="104" cy="182" r="1"></circle>
+</g>
+</g>
+</svg>

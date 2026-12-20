@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Lantern from '../components/Lantern.astro';
+import { routes, type Lang } from '../i18n';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = {
+  no: { title: 'Takk for forespørselen', h: 'Takk for forespørselen', p: 'Vi har mottatt den og tar kontakt med deg så snart vi kan for å bekrefte besøket.', back: 'Tilbake til forsiden', blog: 'Les bloggen mens du venter' },
+  en: { title: 'Thank you for your request', h: 'Thank you for your request', p: 'We have received it and will be in touch as soon as we can to confirm your visit.', back: 'Back to the home page', blog: 'Read the blog while you wait' },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.p} route="thanks">
+  <section class="wrap-narrow section center">
+    <Lantern class="thanks-lantern" />
+    <h1 class="h2">{c.h}</h1>
+    <p class="lead">{c.p}</p>
+    <p class="actions"><a class="btn btn-ghost" href={routes.home[lang]}>{c.back}</a> <a class="link" href={routes.blog[lang]}>{c.blog}</a></p>
+  </section>
+</Base>
+<style>
+  section :global(.thanks-lantern) { width: 90px; height: 140px; margin: 0 auto 32px; }
+  h1 { margin-bottom: 20px; }
+  .actions { display: flex; gap: 28px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 36px; }
+</style>

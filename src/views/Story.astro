@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Lantern from '../components/Lantern.astro';
+import { routes, type Lang } from '../i18n';
+import before from '../assets/photos/build-before.jpg';
+import stones from '../assets/photos/build-stones.jpg';
+import teahouseBuild from '../assets/photos/build-teahouse.jpg';
+import teahouse from '../assets/photos/teahouse.jpg';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+
+// TEKST OM FAMILIEN: fyll gjerne inn mer historie her (når startet dere, hvorfor Japan, osv.).
+const c = {
+  no: {
+    title: 'Vår historie',
+    description: 'Den japanske hagen på Nesodden er bygget for hånd av familien, stein for stein.',
+    eyebrow: 'Vår historie',
+    h1: 'En hage lagt stein for stein',
+    lead: 'Der det i dag er mosedal og dam, var det en gang berg og steinrøys. Familien har bygget hagen selv, stein for stein.',
+    steps: [
+      { img: before, alt: 'Skråningen før arbeidet startet, med kratt og løv', cap: 'Før: kratt og steinrøys i skråningen.' },
+      { img: stones, alt: 'Stein og forskaling på berget', cap: 'Underveis: stein for stein, på bart berg.' },
+      { img: teahouseBuild, alt: 'Tehuset bygges', cap: 'Tehuset tar form.' },
+      { img: teahouse, alt: 'Det ferdige tehuset ved dammen', cap: 'I dag: tehuset ved dammen.' },
+    ],
+    ikebanaH: 'Ikebana og Japan',
+    ikebanaP: [
+      'Hagen henger tett sammen med ikebana, den japanske blomsterkunsten. Ved siden av hagevandringene holdes det ikebanakurs gjennom året, og det holdes demonstrasjoner og foredrag om ikebana.',
+      'Det er en glede å få dele den japanske hagen vår med flere, slik at flere kan få inspirasjon til nye hageprosjekter.',
+    ],
+    blog: 'Les mer på bloggen',
+    cta: 'Be om et besøk',
+  },
+  en: {
+    title: 'Our Story',
+    description: 'The Japanese garden at Nesodden has been built by hand by the family, stone by stone.',
+    eyebrow: 'Our Story',
+    h1: 'A garden laid stone by stone',
+    lead: 'Where there is now a moss valley and a pond, there was once bare rock and scree. The family has built the garden themselves, stone by stone.',
+    steps: [
+      { img: before, alt: 'The slope before work began, overgrown with scrub', cap: 'Before: scrub and scree on the slope.' },
+      { img: stones, alt: 'Stones and timber frames on the bare rock', cap: 'Along the way: stone by stone, on bare rock.' },
+      { img: teahouseBuild, alt: 'The tea house being built', cap: 'The tea house takes shape.' },
+      { img: teahouse, alt: 'The finished tea house by the pond', cap: 'Today: the tea house by the pond.' },
+    ],
+    ikebanaH: 'Ikebana and Japan',
+    ikebanaP: [
+      'The garden is closely tied to ikebana, the Japanese art of flower arranging. Alongside the garden walks, ikebana classes are held throughout the year, as well as demonstrations and talks.',
+      'It is a joy to share our Japanese garden with others, so that more people can find inspiration for their own garden projects.',
+    ],
+    blog: 'Read more on the blog',
+    cta: 'Request a visit',
+  },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.description} route="story">
+  <PageIntro eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+
+  <section class="wrap timeline">
+    {c.steps.map((s) => (
+      <figure class="reveal">
+        <div class="print"><Image src={s.img} alt={s.alt} quality={72} widths={[500, 900]} sizes="(max-width: 700px) 92vw, 45vw" /></div>
+        <figcaption>{s.cap}</figcaption>
+      </figure>
+    ))}
+  </section>
+
+  <section class="section">
+    <div class="wrap-narrow ikebana reveal">
+      <Lantern class="story-lantern" />
+      <h2 class="h2">{c.ikebanaH}</h2>
+      {c.ikebanaP.map((p) => <p class="lead">{p}</p>)}
+      <p class="actions">
+        <a class="btn btn-maple" href={routes.book[lang]}>{c.cta}</a>
+        <a class="link" href={routes.blog[lang]}>{c.blog}</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; padding-bottom: 20px; }
+  .timeline figure { margin: 0; }
+  .timeline :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .timeline figcaption { margin-top: 14px; font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--ink-soft); }
+  .ikebana { text-align: center; }
+  .ikebana :global(.story-lantern) { width: 70px; height: 108px; margin: 0 auto 24px; }
+  .ikebana h2 { margin-bottom: 24px; }
+  .actions { display: flex; gap: 28px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 36px; }
+</style>

@@ -1,0 +1,89 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { routes, type Lang } from '../i18n';
+import { P } from '../lib/photos';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+
+const c = {
+  no: {
+    title: 'Hagen',
+    description: 'En vandring gjennom den japanske hagen på Nesodden: mosedalen, broen, tehuset, fossefallet, dammen og platået med utsikt.',
+    eyebrow: 'Hagen',
+    h1: 'En vandring gjennom hagen',
+    lead: 'Hagen er på omtrent 1000 kvadratmeter. Vandringen tar deg gjennom stier, forbi mosedalen, over en bro, forbi hundre år gamle kirsebærtrær og til et japansk tehus.',
+    stops: [
+      { img: P.mapleLantern, alt: 'Rød lønn over en steinlykt i mosen', h: 'Mosedalen', p: 'Stiene går gjennom en dal av mose og bregner, der steinlykter og japansk lønn står langs veien.' },
+      { img: P.bridgeCherry, alt: 'Buet bro under blomstrende kirsebærtre', h: 'Broen og kirsebærtrærne', p: 'Over den japanske buede broen, forbi de hundre år gamle kirsebærtrærne som blomstrer om våren.' },
+      { img: P.teahouse, alt: 'Tehuset ved dammen', h: 'Tehuset', p: 'Et japansk tehus ved vannet. Her kan det holdes teseremoni etter avtale.' },
+      { img: P.koi, alt: 'Koi og vannlilje i dammen', h: 'Fossefallet og dammen', p: 'Et fossefall springer ut fra fjellet, og vannet renner ned til dammen med fisk og vannliljer.' },
+      { img: P.wisteria, alt: 'Hvit blåregn', h: 'Blåregn og rododendron', p: 'Videre forbi blåregn og rododendron, som blomstrer tidlig i sesongen.' },
+      { img: P.tsukubai, alt: 'Vannbasseng og steinlykt med fjorden i bakgrunnen', h: 'Platået', p: 'Til slutt går vandringen opp til et platå med en fantastisk utsikt.' },
+      { img: P.pineBench, alt: 'Benk under den gamle furua', h: 'Den store, gamle furua', p: 'Under det gamle furutreet holdes skogbading: å ta inn skogens atmosfære med alle sanser, finne ro og senke skuldrene.' },
+    ],
+    galleryH: 'Gjennom sesongen',
+    cta: 'Planlegg besøket',
+  },
+  en: {
+    title: 'The Garden',
+    description: 'A walk through the Japanese garden at Nesodden: the moss valley, the bridge, the tea house, the waterfall, the pond and the plateau with its view.',
+    eyebrow: 'The Garden',
+    h1: 'A walk through the garden',
+    lead: 'The garden covers about 1,000 square metres. The walk takes you along winding paths, past the moss valley, over a bridge, past hundred-year-old cherry trees and on to a Japanese tea house.',
+    stops: [
+      { img: P.mapleLantern, alt: 'Red maple above a stone lantern in the moss', h: 'The moss valley', p: 'The paths lead through a valley of moss and ferns, lined with stone lanterns and Japanese maples.' },
+      { img: P.bridgeCherry, alt: 'Arched bridge under a flowering cherry tree', h: 'The bridge and the cherry trees', p: 'Over the arched Japanese bridge and past the hundred-year-old cherry trees that blossom in spring.' },
+      { img: P.teahouse, alt: 'The tea house by the pond', h: 'The tea house', p: 'A Japanese tea house by the water, where a tea ceremony can be held by arrangement.' },
+      { img: P.koi, alt: 'Koi and a water lily in the pond', h: 'The waterfall and the pond', p: 'A waterfall springs from the rock, and the water runs down into the pond with its fish and water lilies.' },
+      { img: P.wisteria, alt: 'White wisteria', h: 'Wisteria and rhododendron', p: 'On past wisteria and rhododendron, which flower early in the season.' },
+      { img: P.tsukubai, alt: 'Stone water basin and lantern with the fjord behind', h: 'The plateau', p: 'Finally the walk climbs to a plateau with a wonderful view.' },
+      { img: P.pineBench, alt: 'A bench beneath the old pine', h: 'The great old pine', p: 'Beneath the old pine we offer forest bathing: taking in the atmosphere of the forest with all your senses, finding calm and slowing down.' },
+    ],
+    galleryH: 'Through the season',
+    cta: 'Plan your visit',
+  },
+}[lang];
+
+const gallery = [P.mapleSun, P.cherrySky, P.lily, P.mapleRock, P.goldfish, P.rhodo, P.bridgeAutumn];
+---
+<Base lang={lang} title={c.title} description={c.description} route="garden">
+  <PageIntro eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+
+  <section class="wrap stops">
+    {c.stops.map((s, i) => (
+      <article class:list={['stop reveal', { flip: i % 2 === 1 }]}>
+        <div class="print"><Image src={s.img} alt={s.alt} quality={72} widths={[600, 1000]} sizes="(max-width: 860px) 92vw, 55vw" /></div>
+        <div class="stop-text">
+          <p class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+          <h2 class="h3">{s.h}</h2>
+          <p>{s.p}</p>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="section wrap">
+    <h2 class="h2 gal-h">{c.galleryH}</h2>
+    <div class="gallery">
+      {gallery.map((img) => <Image src={img} alt="" quality={70} widths={[500, 900]} sizes="(max-width: 700px) 92vw, 33vw" />)}
+    </div>
+    <p class="center" style="margin-top: 56px"><a class="btn btn-maple" href={routes.visit[lang]}>{c.cta}</a></p>
+  </section>
+</Base>
+
+<style>
+  .stops { display: grid; gap: clamp(64px, 9vw, 120px); padding-bottom: 40px; }
+  .stop { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .stop.flip .print { order: 2; }
+  .stop :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .num { font-family: var(--serif); font-size: 22px; color: var(--bronze); margin: 0 0 8px; }
+  .stop-text h2 { margin-bottom: 14px; }
+  .stop-text p { max-width: 440px; }
+  @media (max-width: 860px) { .stop { grid-template-columns: 1fr; } .stop.flip .print { order: 0; } }
+  .gal-h { margin-bottom: 40px; }
+  .gallery { columns: 3 280px; column-gap: 20px; }
+  .gallery :global(img) { width: 100%; margin-bottom: 20px; break-inside: avoid; }
+</style>

@@ -1,0 +1,45 @@
+---
+import Maple from './Maple.astro';
+import { routes, facts, type Lang } from '../i18n';
+interface Props { lang: Lang; showCta?: boolean; }
+const { lang, showCta = true } = Astro.props;
+const c = {
+  no: {
+    h: 'En hage å oppdage, etter avtale.',
+    p: `Hagen er åpen for besøk ${facts.season.no}. Alle besøk avtales på forhånd, for grupper på opptil ${facts.maxGroup} personer.`,
+    cta: 'Be om et besøk',
+    rows: [['Hagevandring', `kr ${facts.priceWalk}`], ['Servering', `kr ${facts.priceFood}`], ['Teseremoni', 'etter avtale'], ['Foredrag og skogbading', 'etter avtale']],
+    per: 'Prisene gjelder per person.',
+  },
+  en: {
+    h: 'A garden to discover, by arrangement.',
+    p: `The garden is open to visitors ${facts.season.en}. All visits are arranged in advance, for groups of up to ${facts.maxGroup} people.`,
+    cta: 'Request a visit',
+    rows: [['Garden walk', `NOK ${facts.priceWalk}`], ['Food', `NOK ${facts.priceFood}`], ['Tea ceremony', 'by arrangement'], ['Talks and forest bathing', 'by arrangement']],
+    per: 'Prices are per person.',
+  },
+}[lang];
+---
+<section class="booking-band section">
+  <div class="wrap" style="position: relative">
+    <div class="booking-card reveal">
+      <div>
+        <h2 class="h2 bk-h">{c.h}</h2>
+        <p>{c.p}</p>
+        {showCta && <a class="btn btn-maple" href={routes.book[lang]}>{c.cta}</a>}
+      </div>
+      <div>
+        <dl class="prices">
+          {c.rows.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}
+        </dl>
+        <p class="small muted per">{c.per}</p>
+      </div>
+    </div>
+  </div>
+  <div class="booking-maple" aria-hidden="true"><Maple /></div>
+</section>
+<style>
+  .bk-h { font-size: clamp(34px, 3.6vw, 44px); margin-bottom: 16px; }
+  .booking-card p { margin: 0 0 28px; }
+  .per { margin: 16px 0 0 !important; }
+</style>
