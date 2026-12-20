@@ -10,7 +10,7 @@ const c = {
   no: {
     title: 'Forespørsel om besøk',
     h: 'Be om et besøk',
-    lead: 'Fyll ut skjemaet, så tar vi kontakt for å bekrefte dag og tidspunkt. Forespørselen er ikke bindende.',
+    lead: 'Vi tar kontakt for å bekrefte dag og tidspunkt. Forespørselen er ikke bindende.',
     name: 'Navn', email: 'E-post', phone: 'Telefon', optional: 'valgfritt',
     date: 'Ønsket dato', date2: 'Alternativ dato', people: 'Antall personer',
     what: 'Type besøk',
@@ -31,7 +31,7 @@ const c = {
   en: {
     title: 'Visit request',
     h: 'Request a visit',
-    lead: 'Fill in the form and we will get in touch to confirm the day and time. The request is not binding.',
+    lead: 'We will get in touch to confirm the day and time. The request is not binding.',
     name: 'Name', email: 'Email', phone: 'Phone', optional: 'optional',
     date: 'Preferred date', date2: 'Alternative date', people: 'Number of people',
     what: 'Type of visit',
@@ -54,7 +54,7 @@ const c = {
 <section class="wrap form-wrap" id={lang === 'en' ? 'book' : 'bestill'}>
     <div class="form-head">
       <h2 class="h2">{c.h}</h2>
-      <p class="lead">{c.lead}</p>
+      {BOOKING_ENDPOINT && <p class="lead">{c.lead}</p>}
     </div>
     {BOOKING_ENDPOINT ? (
     <form class="booking-form booking-card" method="post" action={BOOKING_ENDPOINT} novalidate data-thanks={routes.thanks[lang]} data-sending={c.sending}>
@@ -93,7 +93,7 @@ const c = {
       <p class="wide form-error" role="alert" hidden>{c.error} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
     </form>
     ) : (
-      <p class="fallback">{c.fallback} <a class="link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(c.title)}`}>{CONTACT_EMAIL}</a>.</p>
+      <div class="fallback"><p>{c.fallback} <a class="link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(c.title)}`}>{CONTACT_EMAIL}</a>.</p><p class="muted">{c.lead}</p></div>
     )}
   </section>
 
@@ -116,6 +116,8 @@ const c = {
   .submit-row { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; }
   .submit-row p { margin: 0; }
   .form-error { color: var(--maple-dark); margin: 0; }
+  .fallback p { margin: 0; }
+  .fallback p + p { margin-top: 6px; font-size: 16px; }
   .fallback { max-width: 920px; margin: 0; padding: 18px 24px; border-left: 3px solid var(--maple); background: var(--paper); font-size: 18px; }
   .form-head { max-width: 920px; margin-bottom: 40px; }
   .form-head .h2 { margin-bottom: 12px; }
